@@ -1102,18 +1102,49 @@ function mkGround() {
     });
   });
 }
-function mkSky() {
+const TIME_THEMES = [
+  { name: "🌙 Tun", fogC: [.16, .09, .27], fog: .0036, ld: [.35, .8, .45], lc: [.5, .5, .75], sky: [.34, .3, .52], gnd: [.16, .14, .2] },
+  { name: "🌅 Kechqurun", fogC: [.38, .17, .24], fog: .0028, ld: [-.5, .45, .7], lc: [.95, .62, .42], sky: [.62, .36, .48], gnd: [.24, .16, .18] },
+  { name: "☀️ Kunduz", fogC: [.45, .66, .88], fog: .0019, ld: [.45, .9, .35], lc: [.98, .96, .9], sky: [.56, .74, .95], gnd: [.34, .36, .38] }
+];
+function mkSky(mode) {
+  mode = mode || 0;
   return cvs(1024, 512, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#04061a"); gr.addColorStop(.3, "#12123f"); gr.addColorStop(.47, "#5a1f6e"); gr.addColorStop(.52, "#b03a86"); gr.addColorStop(.56, "#291745"); gr.addColorStop(1, "#291745");
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    if (mode === 0) {
+      gr.addColorStop(0, "#04061a"); gr.addColorStop(.3, "#12123f"); gr.addColorStop(.47, "#5a1f6e"); gr.addColorStop(.52, "#b03a86"); gr.addColorStop(.56, "#291745"); gr.addColorStop(1, "#291745");
+    } else if (mode === 1) {
+      gr.addColorStop(0, "#1d1b4a"); gr.addColorStop(.26, "#632b6c"); gr.addColorStop(.45, "#d95b50"); gr.addColorStop(.52, "#ffb35c"); gr.addColorStop(.57, "#4d2336"); gr.addColorStop(1, "#351828");
+    } else {
+      gr.addColorStop(0, "#1a68c7"); gr.addColorStop(.34, "#4fa2f0"); gr.addColorStop(.49, "#9fd5ff"); gr.addColorStop(.54, "#d8ecff"); gr.addColorStop(.58, "#5d7c99"); gr.addColorStop(1, "#45607a");
+    }
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 260; i++) { g.globalAlpha = .3 + Math.random() * .7; g.fillStyle = "#fff"; const s = Math.random() < .1 ? 2.4 : 1.2; g.fillRect(Math.random() * w, Math.random() * h * .42, s, s); }
-    g.globalAlpha = 1; const mx = w * .72, my = h * .2, mg = g.createRadialGradient(mx, my, 4, mx, my, 70); mg.addColorStop(0, "rgba(255,250,225,1)"); mg.addColorStop(.18, "rgba(255,244,205,1)"); mg.addColorStop(.22, "rgba(190,170,255,.35)"); mg.addColorStop(1, "rgba(120,90,255,0)");
-    g.fillStyle = mg; g.fillRect(mx - 80, my - 80, 160, 160);
+    if (mode === 0) {
+      for (let i = 0; i < 260; i++) { g.globalAlpha = .3 + Math.random() * .7; g.fillStyle = "#fff"; const s = Math.random() < .1 ? 2.4 : 1.2; g.fillRect(Math.random() * w, Math.random() * h * .42, s, s); }
+    } else {
+      for (let i = 0; i < 18; i++) {
+        g.globalAlpha = mode === 2 ? .32 : .2; g.fillStyle = mode === 2 ? "#ffffff" : "#ffd2a6";
+        const cx = Math.random() * w, cy = h * (.14 + Math.random() * .26), cw = 70 + Math.random() * 140, ch = 14 + Math.random() * 20;
+        g.beginPath(); g.ellipse(cx, cy, cw, ch, 0, 0, Math.PI * 2); g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+    const mx = w * (mode === 1 ? .52 : .72), my = h * (mode === 1 ? .44 : .2);
+    const mg = g.createRadialGradient(mx, my, 4, mx, my, mode === 1 ? 95 : 70);
+    if (mode === 0) {
+      mg.addColorStop(0, "rgba(255,250,225,1)"); mg.addColorStop(.18, "rgba(255,244,205,1)"); mg.addColorStop(.22, "rgba(190,170,255,.35)"); mg.addColorStop(1, "rgba(120,90,255,0)");
+    } else if (mode === 1) {
+      mg.addColorStop(0, "rgba(255,248,200,1)"); mg.addColorStop(.25, "rgba(255,180,90,.95)"); mg.addColorStop(.55, "rgba(255,95,90,.3)"); mg.addColorStop(1, "rgba(255,80,80,0)");
+    } else {
+      mg.addColorStop(0, "rgba(255,255,240,1)"); mg.addColorStop(.24, "rgba(255,245,195,.95)"); mg.addColorStop(.55, "rgba(255,235,170,.28)"); mg.addColorStop(1, "rgba(255,235,170,0)");
+    }
+    g.fillStyle = mg; g.fillRect(mx - 100, my - 100, 200, 200);
   });
 }
 const mkGlow = () => cvs(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.35, "rgba(255,255,255,.4)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
 const mkStripe = () => cvs(64, 64, (g) => { g.fillStyle = "#f3f1ee"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#222738"; for (let i = 0; i < 64; i += 8) g.fillRect(i + 5, 0, 3, 64); });
 const mkBill = () => cvs(128, 64, (g) => { g.fillStyle = "#2fbf5a"; g.fillRect(0, 0, 128, 64); g.strokeStyle = "#cbffd6"; g.lineWidth = 4; g.strokeRect(6, 6, 116, 52); g.fillStyle = "#eaffef"; g.font = "900 44px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("$", 64, 34); });
+const mkRepair = () => cvs(128, 128, (g) => { g.fillStyle = "#0e4d78"; g.fillRect(0, 0, 128, 128); g.strokeStyle = "#5ee7ff"; g.lineWidth = 8; g.strokeRect(8, 8, 112, 112); g.fillStyle = "#7cf4ff"; g.fillRect(52, 26, 24, 76); g.fillRect(26, 52, 76, 24); });
 
 /* ---------- Yuz ifodalari ---------- */
 function drawFace(g, emo) {
@@ -1138,12 +1169,14 @@ function drawFace(g, emo) {
 
 /* ---------- Mashina turlari ---------- */
 const SPEC = {
-  sport: { body: [[-2.3,.4],[-2.3,.84],[-1.4,.98],[.2,.98],[1.4,.8],[2.3,.58],[2.3,.44],[2.05,.34],[-2.05,.34]], cab: [[-1.55,.96],[-.8,1.4],[.5,1.4],[1.35,.92]], cabW: 1.5, hw: .9, wz: [1.42, -1.38], wr: .37, col: [.04,.78,.24], vmax: 64, acc: 27, brake: 44, turn: 2.4, ref: 30, cz: 1.3, spoiler: 1, hl: [.7,1,1] },
-  muscle: { body: [[-2.45,.4],[-2.45,.95],[-1.7,1.02],[0,1.0],[1.5,.95],[2.45,.78],[2.45,.46],[2.2,.34],[-2.2,.34]], cab: [[-1.2,1.0],[-.55,1.45],[.7,1.45],[1.3,1.0]], cabW: 1.55, hw: .92, wz: [1.5, -1.45], wr: .39, col: [.92,.12,.08], vmax: 58, acc: 23, brake: 40, turn: 2.2, ref: 28, cz: 1.45, spoiler: 0, hl: [1,.95,.8], stripe: [1,.8,.15] },
-  hatch: { body: [[-2.0,.4],[-2.0,1.1],[-1.5,1.15],[.9,1.1],[1.4,.97],[2.0,.76],[2.0,.46],[1.8,.34],[-1.8,.34]], cab: [[-1.85,1.1],[-1.5,1.62],[.3,1.62],[1.05,1.1]], cabW: 1.55, hw: .9, wz: [1.2, -1.15], wr: .35, col: [.98,.78,.04], vmax: 48, acc: 19, brake: 36, turn: 2.6, ref: 26, cz: 1.0, spoiler: 2, hl: [1,1,.85], roof: [1,.5,.1] },
-  sedan: { body: [[-2.3,.42],[-2.3,.96],[-1.6,1.0],[1.5,.96],[2.3,.74],[2.3,.46],[2.1,.36],[-2.1,.36]], cab: [[-1.4,.98],[-.9,1.45],[.7,1.45],[1.25,.98]], cabW: 1.6, hw: .9, wz: [1.4, -1.4], wr: .36, col: [.5,.5,.5], vmax: 40, acc: 15, brake: 30, turn: 2.2, ref: 24, cz: 1.3, spoiler: 0, hl: [1,1,.8] },
-  police: { body: [[-2.3,.42],[-2.3,.96],[-1.6,1.0],[1.5,.96],[2.3,.74],[2.3,.46],[2.1,.36],[-2.1,.36]], cab: [[-1.4,.98],[-.9,1.45],[.7,1.45],[1.25,.98]], cabW: 1.6, hw: .9, wz: [1.4, -1.4], wr: .37, col: [.96,.96,.98], vmax: 56, acc: 24, brake: 42, turn: 2.4, ref: 28, cz: 1.3, spoiler: 0, hl: [1,1,1], police: 1 },
-  amaklar: { hyper: 1, body: [[-2.52,.5],[-2.52,.9],[-1.9,.98],[0,.9],[1.6,.7],[2.54,.46],[2.54,.4],[2.2,.34],[-2.2,.34]], cab: [[-1.4,.95],[-.7,1.2],[.5,1.2],[1.1,.9]], cabW: 1.2, hw: 1.0, wz: [1.5, -1.45], wr: .4, col: [.55, .25, 1], vmax: 78, acc: 40, brake: 58, turn: 2.7, ref: 36, cz: 1.5, spoiler: 0, hl: [.75, .95, 1] }
+  sport: { body: [[-2.3,.4],[-2.3,.84],[-1.4,.98],[.2,.98],[1.4,.8],[2.3,.58],[2.3,.44],[2.05,.34],[-2.05,.34]], cab: [[-1.55,.96],[-.8,1.4],[.5,1.4],[1.35,.92]], cabW: 1.5, hw: .96, wz: [1.44, -1.40], wr: .38, col: [.06,.68,.32], vmax: 64, acc: 27, brake: 44, turn: 2.4, ref: 30, cz: 1.3, spoiler: 1, hl: [.85,.96,1] },
+  muscle: { body: [[-2.45,.4],[-2.45,.95],[-1.7,1.02],[0,1.0],[1.5,.95],[2.45,.78],[2.45,.46],[2.2,.34],[-2.2,.34]], cab: [[-1.2,1.0],[-.55,1.45],[.7,1.45],[1.3,1.0]], cabW: 1.55, hw: .95, wz: [1.50, -1.45], wr: .39, col: [.78,.10,.12], vmax: 58, acc: 23, brake: 40, turn: 2.2, ref: 28, cz: 1.45, spoiler: 0, hl: [.95,.96,1], stripe: [.92,.92,.95] },
+  hatch: { body: [[-2.0,.4],[-2.0,1.1],[-1.5,1.15],[.9,1.1],[1.4,.97],[2.0,.76],[2.0,.46],[1.8,.34],[-1.8,.34]], cab: [[-1.85,1.1],[-1.5,1.62],[.3,1.62],[1.05,1.1]], cabW: 1.55, hw: .93, wz: [1.30, -1.26], wr: .41, col: [.92,.94,.96], vmax: 50, acc: 20, brake: 37, turn: 2.5, ref: 26, cz: 1.1, spoiler: 2, hl: [.92,.97,1], roof: [.08,.09,.12] },
+  sedan: { body: [[-2.3,.42],[-2.3,.96],[-1.6,1.0],[1.5,.96],[2.3,.74],[2.3,.46],[2.1,.36],[-2.1,.36]], cab: [[-1.4,.98],[-.9,1.45],[.7,1.45],[1.25,.98]], cabW: 1.6, hw: .92, wz: [1.42, -1.40], wr: .37, col: [.46,.50,.55], vmax: 42, acc: 16, brake: 32, turn: 2.2, ref: 24, cz: 1.3, spoiler: 0, hl: [.92,.96,1] },
+  police: { body: [[-2.3,.42],[-2.3,.96],[-1.6,1.0],[1.5,.96],[2.3,.74],[2.3,.46],[2.1,.36],[-2.1,.36]], cab: [[-1.4,.98],[-.9,1.45],[.7,1.45],[1.25,.98]], cabW: 1.6, hw: .92, wz: [1.42, -1.40], wr: .38, col: [.94,.95,.98], vmax: 56, acc: 24, brake: 42, turn: 2.4, ref: 28, cz: 1.3, spoiler: 0, hl: [.95,.98,1], police: 1 },
+  bugatti: { body: [[-2.44,.44],[-2.44,.88],[-1.8,.96],[0,.92],[1.6,.72],[2.46,.48],[2.46,.42],[2.15,.34],[-2.15,.34]], cab: [[-1.45,.92],[-.75,1.24],[.5,1.24],[1.15,.88]], cabW: 1.36, hw: 1.0, wz: [1.46, -1.42], wr: .40, col: [.12,.52,.92], vmax: 74, acc: 36, brake: 54, turn: 2.65, ref: 34, cz: 1.44, spoiler: 1, hl: [.88,.96,1], name: "BUGATTI" },
+  ferrari: { body: [[-2.38,.42],[-2.38,.84],[-1.7,.94],[0,.88],[1.5,.68],[2.42,.46],[2.42,.40],[2.10,.34],[-2.10,.34]], cab: [[-1.4,.90],[-.7,1.20],[.45,1.20],[1.15,.84]], cabW: 1.38, hw: .98, wz: [1.44, -1.40], wr: .39, col: [.76,.08,.12], vmax: 70, acc: 33, brake: 50, turn: 2.75, ref: 33, cz: 1.40, spoiler: 0, hl: [.96,.98,1], name: "FERRARI" },
+  amaklar: { hyper: 1, body: [[-2.68,.44],[-2.68,1.30],[-.45,1.66],[.26,1.78],[1.96,1.24],[2.68,1.04],[2.68,.44]], cab: [[-.45,1.66],[.26,1.78],[1.96,1.24]], cabW: 1.38, hw: 1.04, wz: [1.62, -1.58], wr: .44, col: [.76, .79, .84], vmax: 78, acc: 40, brake: 58, turn: 2.7, ref: 36, cz: 1.56, spoiler: 0, hl: [.94, .98, 1], name: "CYBERTRUCK" }
 };
 const carCache = {};
 /* ---------- "AMAKLAR" giper-mashinasi (parol bilan tushadi) ---------- */
@@ -1188,131 +1221,821 @@ function mkPlate() {
   });
 }
 function hyperParts(type) {
-  const sp = SPEC[type], hw = sp.hw, M = {}, fz = 2.54, rz = -2.52;
+  // ===== TESLA CYBERTRUCK (AMAKLAR): aniq qirrali zanglamaydigan po'lat kuzov, to'liq LED old/orqa chiziq, ochiq qora yukxona, trapetsiya arkalar, aero-diskalar =====
+  const sp = SPEC[type], hw = sp.hw, M = {}, fz = 2.66, rz = -2.68;
   const paint = new GB(), glass = new GB(), trim = new GB(), lf = new GB(), lr = new GB(), acc = new GB(), beam = new GB(), shadow = new GB(), glow = new GB(), plate = new GB(), ray = new GB();
-  const W3 = [1, 1, 1], BK = [.03, .03, .04], GOLD = [1, .8, .3];
-  // asosiy kuzov va shisha kabina
-  loft(paint, AMB, { col: sn => sn < -.4 ? [.12, .12, .15] : W3 });
-  loft(glass, AMC, { p: 2.6 });
-  loft(paint, [AMC[1], AMC[2], AMC[3], AMC[4]].map(s => [s[0], s[1] + .03, s[2], s[3] * .55]), { p: 3 });
-  // old: splitter, havo kirishlari
-  trim.at([0, .17, 2.3]).box(1.9, .05, .55, BK); trim.reset();
-  trim.at([0, .27, 2.5]).box(.95, .1, .12, BK); trim.reset();
+  const W3 = [1, 1, 1], SS = [.94, .96, 1], SS_D = [.80, .83, .88], BK = [.045, .048, .058], MAT = [.07, .075, .09], CR = [.86, .88, .92];
+
+  // Tekis qirrali 3D yuzalar uchun aniq normal hisoblagich (Cybertruck ning o'tkir po'lat qirralari uchun)
+  const fNorm = (A, B, C) => {
+    const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2];
+    const vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz) || 1;
+    return [nx / l, ny / l, nz / l];
+  };
+  const fQuad = (gb, A, B, C, D, col) => gb.quad(A, B, C, D, fNorm(A, B, C), col);
+  const fTri = (gb, A, B, C, col) => gb.tri(A, B, C, fNorm(A, B, C), col, col, col);
+
+  // Cybertruck asosiy geometrik nuqtalari (LEFT/RIGHT/TOP/FRONT/REAR rasmlarga 100% mos)
+  // Old burun (o'rtasi biroz V-shakl oldinga chiqqan)
+  const zF = fz, zFC = fz + .07, zW0 = 1.94, zPk = .26, zR0 = -.48, zB = rz;
+  const yBotF = .46, yBotM = .42, yBotR = .48;
+  const yBltF = 1.04, yBltW = 1.12, yBltPk = 1.20, yBltR = 1.24, yBltB = 1.30;
+  const yHoodW = 1.23, yPk = 1.78, yCabR = 1.66;
+  const xBotF = .95, xBotM = 1.00, xBotR = .97;
+  const xBltF = .98, xBltM = 1.04, xBltR = 1.00;
+  const xTopW = .78, xTopPk = .66, xTopR = .66, xTopB = .90;
+
+  // 1) PASTKI YON PO'LAT PANELLAR + YUQORI QIRRALI QANOTLAR (chap va o'ng)
   for (const s of [-1, 1]) {
-    trim.at([s * .78, .33, 2.12], [s * .5, 0, 0]).box(.5, .17, .22, BK); trim.reset();
-    // yon yubkalar, yon havo kirishi
-    trim.at([s * .96, .33, -.1]).box(.09, .09, 2.8, BK); trim.reset();
-    trim.at([s * 1.02, .68, -1.15]).box(.1, .24, .95, BK); trim.reset();
-    acc.at([s * 1.045, .83, -1.15]).box(.02, .025, .95, GOLD); acc.reset();
-    // oyna oynalari uchun ko'zgular
-    paint.at([s * .8, .96, .58]).box(.2, .1, .15, W3); paint.reset();
-    trim.at([s * .66, .92, .6]).box(.2, .04, .05, BK); trim.reset();
-    // old yon chiroqlar (LED pichoq)
-    lf.at([s * .52, amSurf(AMB, 2.2, .52) - .015, 2.2], [s * .62, 0, 0]).box(.62, .07, .07, sp.hl); lf.reset();
-    lf.at([s * .86, amSurf(AMB, 1.85, .86) - .02, 1.85], [s * .55, 0, 0]).box(.3, .06, .07, sp.hl); lf.reset();
-    lf.at([s * .3, .33, 2.43]).box(.34, .035, .05, [.2, .8, 1]); lf.reset();
-    // orqa chiroqlar va quvurlar
-    lr.at([s * .6, .82, -2.43], [s * -.25, 0, 0]).box(.62, .075, .05, [1, .05, .08]); lr.reset();
-    acc.at([s * .42, .5, -2.52], [0, Math.PI / 2, 0]).cyl(.11, .11, .24, 12, [.85, .86, .9]); acc.reset();
-    trim.at([s * .42, .5, -2.5], [0, Math.PI / 2, 0]).cyl(.075, .075, .26, 12, [.01, .01, .01]); trim.reset();
-    // spoyler tayanchlari va plastinalari
-    trim.at([s * .5, 1.1, -2.2]).box(.07, .3, .16, BK); trim.reset();
-    trim.at([s * 1.03, 1.2, -2.3]).box(.04, .26, .56, BK); trim.reset();
-    acc.at([s * 1.055, 1.2, -2.3]).box(.012, .22, .5, GOLD); acc.reset();
+    const P = (x, y, z) => [s * x, y, z];
+    const qSide = (A, B, C, D, col) => s > 0 ? fQuad(paint, A, B, C, D, col) : fQuad(paint, D, C, B, A, col);
+    const tSide = (A, B, C, col) => s > 0 ? fTri(paint, A, B, C, col) : fTri(paint, C, B, A, col);
+
+    // Pastki yon tekis po'lat panel (old burundan orqa burchakkacha)
+    qSide(P(xBotF, yBotF, zF), P(xBotM, yBotM, zW0), P(xBltM, yBltW, zW0), P(xBltF, yBltF, zF), SS);
+    qSide(P(xBotM, yBotM, zW0), P(xBotM, yBotM, zR0), P(xBltM, yBltR, zR0), P(xBltM, yBltW, zW0), SS);
+    qSide(P(xBotM, yBotM, zR0), P(xBotR, yBotR, zB), P(xBltR, yBltB, zB), P(xBltM, yBltR, zR0), SS);
+
+    // Yuqori qiya po'lat qanotlar: old kapot yoni + orqa uchburchak yelkan-ustun (sail pillar)
+    qSide(P(xBltF, yBltF, zF), P(xBltM, yBltW, zW0), P(xTopW, yHoodW, zW0), P(xBltF * .95, yBltF + .02, zF), W3);
+    // Orqa uchburchak yukxona yon devori (sail pillar — Cybertruck ning eng mashhur qirrasi!)
+    qSide(P(xBltM, yBltR, zR0), P(xBltR, yBltB, zB), P(xTopB, yBltB, zB), P(xTopR, yCabR, zR0), W3);
+    // Old va orqa oyna atrofidagi ingichka po'lat tom-ramka ustunlari (A-pillar, C-pillar)
+    tSide(P(xBltM, yBltW, zW0), P(xBltM, yBltPk, zPk), P(xTopPk, yPk, zPk), SS_D);
+    qSide(P(xBltM, yBltPk, zPk), P(xBltM, yBltR, zR0), P(xTopR, yCabR, zR0), P(xTopPk, yPk, zPk), SS_D);
+
+    // Qoraytirilgan uchburchak YON OYNALAR (old va orqa eshik oynalari + o'rtada B-ustun)
+    const gSide = (A, B, C, D) => s > 0 ? fQuad(glass, A, B, C, D, [.04, .07, .12]) : fQuad(glass, D, C, B, A, [.04, .07, .12]);
+    const gTri = (A, B, C) => s > 0 ? fTri(glass, A, B, C, [.04, .07, .12]) : fTri(glass, C, B, A, [.04, .07, .12]);
+    const o = .012;
+    gTri(P(xBltM - .04 + o, yBltW + .04, zW0 - .18), P(xBltM - .06 + o, yBltPk + .02, zPk), P(xTopPk + .03 + o, yPk - .05, zPk));
+    gSide(P(xBltM - .06 + o, yBltPk + .02, zPk), P(xBltM - .07 + o, yBltR + .02, zR0 + .08), P(xTopR + .04 + o, yCabR - .05, zR0 + .08), P(xTopPk + .03 + o, yPk - .05, zPk));
+    // B-ustun (old va orqa yon oyna orasidagi qora ajratgich)
+    trim.at([s * .85, 1.46, .22], [0, 0, s * .42]).box(.045, .54, .09, BK); trim.reset();
+
+    // Cybertruck ning MASHHUR TRAPETSIYA shaklidagi qora g'ildirak arkalari (LEFT/RIGHT SIDE rasmdagidek)
+    for (const wz of sp.wz) {
+      const aw = .56, ah = .90;
+      trim.at([s * (hw + .015), ah, wz]).box(.13, .10, .62, MAT); trim.reset(); // tekis tepa qirra
+      trim.at([s * (hw + .015), ah - .20, wz + .42], [.72, 0, 0]).box(.13, .10, .44, MAT); trim.reset(); // old qiya qirra
+      trim.at([s * (hw + .015), ah - .20, wz - .42], [-.72, 0, 0]).box(.13, .10, .44, MAT); trim.reset(); // orqa qiya qirra
+      trim.at([s * (hw - .02), sp.wr + .05, wz], [0, 0, Math.PI / 2]).cyl(sp.wr + .09, sp.wr + .09, .24, 16, BK); trim.reset();
+    }
+    // Pastki qora yon yubka (rocker panel — arkalar orasida)
+    trim.at([s * (hw + .01), .41, .02]).box(.12, .16, 2.08, MAT); trim.reset();
+    // Uchburchak qora Cybertruck yon ko'zgusi
+    trim.at([s * .96, 1.18, 1.14]).box(.18, .04, .08, BK); trim.reset();
+    trim.at([s * 1.11, 1.21, 1.10], [0, s * .25, 0]).box(.22, .11, .14, MAT); trim.reset();
   }
-  lr.at([0, .82, -2.45]).box(.78, .06, .05, [1, .05, .08]); lr.reset();
-  trim.at([0, 1.24, -2.3], [0, -.1, 0]).box(2.08, .05, .62, BK); trim.reset();
-  acc.at([0, 1.265, -2.3], [0, -.1, 0]).box(2.08, .012, .05, GOLD); acc.reset();
-  trim.at([0, .32, -2.45]).box(1.5, .2, .36, BK); trim.reset();
-  trim.at([0, .73, -2.55]).box(.9, .1, .03, BK); trim.reset();
-  // kapot ventilyatsiyasi va oltin chiziqlar
-  for (const s of [-1, 1]) { const zz = 1.55, y = amSurf(AMB, zz, s * .3) + .004; trim.at([s * .3, y, zz]).box(.22, .012, .55, BK); trim.reset(); }
-  for (const s of [-.17, .17]) for (const r of [[1.2, 2.4], [-2.35, -1.55]]) for (let z = r[0]; z < r[1] - .01; z += .12) {
-    const z2 = Math.min(r[1], z + .12), y1 = amSurf(AMB, z, s) + .007, y2 = amSurf(AMB, z2, s) + .007, n = [0, 1, 0];
-    acc.quad([s - .05, y1, z], [s + .05, y1, z], [s + .05, y2, z2], [s - .05, y2, z2], n, GOLD);
+
+  // 2) OLD KAPOT (V-shakl burundan old oynagacha yaxlit qiya zanglamaydigan po'lat panel)
+  fTri(paint, [0, yBltF + .02, zFC], [-xBltF, yBltF + .02, zF], [0, yHoodW, zW0], W3);
+  fTri(paint, [0, yBltF + .02, zFC], [0, yHoodW, zW0], [xBltF, yBltF + .02, zF], W3);
+  fTri(paint, [-xBltF, yBltF + .02, zF], [-xTopW, yHoodW, zW0], [0, yHoodW, zW0], W3);
+  fTri(paint, [xBltF, yBltF + .02, zF], [0, yHoodW, zW0], [xTopW, yHoodW, zW0], W3);
+
+  // 3) OLD FASCIA (V-shakl tekis po'lat old panel + katta qora bamper)
+  fQuad(paint, [0, .62, zFC], [-xBotF, .62, zF], [-xBltF, yBltF, zF], [0, yBltF, zFC], SS);
+  fQuad(paint, [0, .62, zFC], [0, yBltF, zFC], [xBltF, yBltF, zF], [xBotF, .62, zF], SS);
+  // Katta mat-qora old bamper va pastki havo tirqishi
+  trim.at([0, .48, zF - .02]).box(hw * 1.92, .28, .28, MAT); trim.reset();
+  trim.at([0, .44, zF + .10]).box(1.36, .10, .06, BK); trim.reset();
+  // TO'LIQ KENGLIKDAGI OQ-KO'K OLD LED CHIZIQ (FRONT va 3/4 rasmdagidek — V-burchakli!)
+  lf.at([-.49, yBltF + .01, zF + .045], [0, .07, 0]).box(.99, .052, .06, [.95, .99, 1]); lf.reset();
+  lf.at([.49, yBltF + .01, zF + .045], [0, -.07, 0]).box(.99, .052, .06, [.95, .99, 1]); lf.reset();
+
+  // 4) ULKAN TEKIS PANORAMALI OLD OYNA + TOM OYNASI + KATTA BITTALI OYNA TOZALAGICH (wiper)
+  fQuad(glass, [-xTopW, yHoodW, zW0], [xTopW, yHoodW, zW0], [xTopPk, yPk, zPk], [-xTopPk, yPk, zPk], [.05, .09, .15]);
+  fQuad(glass, [-xTopPk, yPk, zPk], [xTopPk, yPk, zPk], [xTopR, yCabR, zR0], [-xTopR, yCabR, zR0], [.04, .07, .12]);
+  // Old oyna chap chetidagi mashhur ulkan qora shisha tozalagich (giga-wiper — 3/4 rasmdagidek!)
+  trim.at([-.68, 1.48, 1.12], [.31, -.08, 0]).box(.045, .045, 1.45, BK); trim.reset();
+
+  // 5) ORQA OCHIQ QORA YUKXONA (TOP rasmdagidek qovurg'ali qora kuzov + ikki yonda po'lat devorlar)
+  fQuad(trim, [-.82, 1.06, zR0], [.82, 1.06, zR0], [.84, 1.06, zB + .06], [-.84, 1.06, zB + .06], BK);
+  for (let r = -3; r <= 3; r++) {
+    trim.at([r * .22, 1.08, (zR0 + zB) / 2]).box(.06, .035, 2.08, MAT); trim.reset();
   }
-  // orqa va old nomer
-  plate.quad([-.38, .62, rz - .035], [.38, .62, rz - .035], [.38, .74, rz - .035], [-.38, .74, rz - .035], [0, 0, -1], W3, [1, 0, 0, 0, 0, 1, 1, 1]);
-  // yer osti yorug'ligi
-  glow.at([0, .07, 0]).plane(hw * 2 + 2.8, 5.1 + 2.8, W3);
-  // osmondan tushuvchi nur ustuni
-  for (let i = 0; i < 20; i++) { const a0 = i / 20 * 6.2832, a1 = (i + 1) / 20 * 6.2832, r = 2.7, h = 90, c0 = Math.cos(a0) * r, s0 = Math.sin(a0) * r, c1 = Math.cos(a1) * r, s1 = Math.sin(a1) * r; ray.quad([c0, 0, s0], [c1, 0, s1], [c1, h, s1], [c0, h, s0], [0, 1, 0], [[1, 1, 1], [1, 1, 1], [0, 0, 0], [0, 0, 0]]); }
-  // chiroq nuri va soya
-  beam.quad([-.8, .1, fz], [.8, .1, fz], [5.8, .1, fz + 15], [-5.8, .1, fz + 15], [0, 1, 0], [[.5, .6, .7], [.5, .6, .7], [0, 0, 0], [0, 0, 0]]);
-  shadow.at([0, .04, 0]).plane(hw * 2 + .9, (fz - rz) + .9, W3);
-  M.paint = G3.mesh(paint, { col: sp.col, refl: .42, shin: 110 });
-  M.glass = G3.mesh(glass, { col: [.03, .06, .13], refl: 1, shin: 160 });
-  M.trim = G3.mesh(trim, { col: [1, 1, 1], refl: .18, shin: 30 });
-  M.acc = G3.mesh(acc, { col: [1, 1, 1], refl: .7, shin: 90 });
-  M.lf = G3.mesh(lf, { col: [1, 1, 1], emis: 1.8, unlit: true }); M.lr = G3.mesh(lr, { col: [1, 1, 1], emis: .9, unlit: true });
-  M.plate = G3.mesh(plate, { col: [1, 1, 1], tex: G3.tex(mkPlate()), refl: 0 });
-  M.glow = G3.mesh(glow, { col: [0, .85, 1], add: true, tex: GLOW, unlit: true, emis: 1.7, alpha: .9 });
+  // Yukxona old devori (kabina orqa oynasi)
+  fQuad(glass, [-xTopR, yCabR, zR0], [xTopR, yCabR, zR0], [.82, 1.06, zR0], [-.82, 1.06, zR0], [.04, .06, .10]);
+  // Yukxona yon qirralari (yuqori tekis po'lat chet)
+  for (const s of [-1, 1]) {
+    const P = (x, y, z) => [s * x, y, z];
+    const qTop = (A, B, C, D) => s > 0 ? fQuad(paint, A, B, C, D, W3) : fQuad(paint, D, C, B, A, W3);
+    qTop(P(xTopR, yCabR, zR0), P(xTopB, yBltB, zB), P(.84, yBltB, zB), P(.82, yCabR - .02, zR0));
+    // Yukxona ichki qora devorlari
+    trim.at([s * .84, 1.24, (zR0 + zB) / 2]).box(.06, .38, 2.14, BK); trim.reset();
+  }
+
+  // 6) ORQA VERTIKAL BORT (TAILGATE) + TO'LIQ KENGLIKDAGI QIZIL LED CHIZIQ + QORA BAMPER + TİRKAMA ILGAGI (REAR rasmdagidek!)
+  fQuad(paint, [-xBotR, .56, zB], [-xBltR, yBltB - .06, zB], [xBltR, yBltB - .06, zB], [xBotR, .56, zB], SS);
+  trim.at([0, yBltB - .02, zB - .01]).box(xBltR * 1.98, .12, .07, BK); trim.reset(); // yuqori qora panel
+  lr.at([0, yBltB - .02, zB - .042]).box(xBltR * 1.92, .038, .035, [1, .06, .08]); lr.reset(); // uzluksiz qizil LED
+  for (const s of [-1, 1]) { lr.at([s * .80, yBltB - .02, zB - .046]).box(.32, .062, .04, [1, .08, .08]); lr.reset(); } // chetki yorqin bloklar
+  // Katta mat-qora orqa bamper + markaziy xrom tirkama shari (tow hitch — REAR rasmdagidek!)
+  trim.at([0, .46, zB + .02]).box(hw * 1.92, .24, .26, MAT); trim.reset();
+  acc.at([0, .38, zB - .12]).sphere(.055, 10, 8, CR); acc.reset();
+  // Pastki tekis taglik
+  fQuad(trim, [-xBotM, yBotM, zF], [xBotM, yBotM, zF], [xBotM, yBotM, zB], [-xBotM, yBotM, zB], BK);
+
+  // AMAKLAR davlat raqami (orqa bortda)
+  plate.quad([-.34, .74, zB - .025], [.34, .74, zB - .025], [.34, .86, zB - .025], [-.34, .86, zB - .025], [0, 0, -1], W3, [1, 0, 0, 0, 0, 1, 1, 1]);
+  // Yer osti neon yorug'ligi + osmondan tushuvchi nur ustuni
+  glow.at([0, .07, 0]).plane(hw * 2 + 2.8, 5.5 + 2.8, W3);
+  for (let i = 0; i < 20; i++) { const a0 = i / 20 * 6.2832, a1 = (i + 1) / 20 * 6.2832, r = 2.8, h = 90, c0 = Math.cos(a0) * r, s0 = Math.sin(a0) * r, c1 = Math.cos(a1) * r, s1 = Math.sin(a1) * r; ray.quad([c0, 0, s0], [c1, 0, s1], [c1, h, s1], [c0, h, s0], [0, 1, 0], [[1, 1, 1], [1, 1, 1], [0, 0, 0], [0, 0, 0]]); }
+  beam.quad([-.9, .1, fz], [.9, .1, fz], [6.4, .1, fz + 18], [-6.4, .1, fz + 18], [0, 1, 0], [[.68, .78, .88], [.68, .78, .88], [0, 0, 0], [0, 0, 0]]);
+  shadow.at([0, .04, 0]).plane(hw * 2 + 1.0, (fz - rz) + 1.0, W3);
+
+  M.paint = G3.mesh(paint, { col: sp.col, refl: .94, shin: 185 });
+  M.glass = G3.mesh(glass, { col: [.04, .07, .13], refl: 1.0, shin: 195 });
+  M.trim = G3.mesh(trim, { col: [1, 1, 1], refl: .16, shin: 30 });
+  M.acc = G3.mesh(acc, { col: [1, 1, 1], refl: .92, shin: 150 });
+  M.lf = G3.mesh(lf, { col: [1, 1, 1], emis: 2.2, unlit: true });
+  M.lr = G3.mesh(lr, { col: [1, 1, 1], emis: 1.4, unlit: true });
+  M.plate = G3.mesh(plate, { col: [1, 1, 1], tex: G3.tex(mkPlate()), refl: .1 });
+  M.glow = G3.mesh(glow, { col: [0, .85, 1], add: true, tex: GLOW, unlit: true, emis: 1.6, alpha: .85 });
   M.ray = G3.mesh(ray, { col: [.35, .95, 1], add: true, unlit: true, emis: 1, alpha: .5 });
   M.beam = G3.mesh(beam, { col: [1, 1, 1], alpha: .55, add: true });
-  M.shadow = G3.mesh(shadow, { col: [0, 0, 0], alpha: .55, blend: true, tex: GLOW });
-  // g'ildirak: keng shina, tilla disk, 7 ta kamar
-  const w1 = new GB(), R = sp.wr, tw = .34;
-  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R, R, tw, 22, [.04, .04, .05]); w1.reset();
-  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .72, R * .72, tw + .02, 22, [1, .82, .35]); w1.reset();
-  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .58, R * .58, tw + .03, 22, [.07, .07, .09]); w1.reset();
-  for (let k = 0; k < 7; k++) { const a = k / 7 * 6.2832; w1.at([0, Math.cos(a) * R * .36, Math.sin(a) * R * .36], [0, a, 0]).box(tw + .045, R * .52, .06, [1, .82, .35]); w1.reset(); }
-  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .1, R * .1, tw + .06, 10, [.9, .9, .95]); w1.reset();
-  w1.at([0, R * .46, R * .34], [0, 0, 0]).box(tw + .02, R * .22, R * .16, [.9, .08, .1]); w1.reset();
-  M.wheel = G3.mesh(w1, { col: [1, 1, 1], refl: .35, shin: 60 });
+  M.shadow = G3.mesh(shadow, { col: [0, 0, 0], alpha: .60, blend: true, tex: GLOW });
+
+  // Cybertruck ning mat-qora geometrik 7-qirrali aero-diskalari + katta yo'ltanlamas shinalar
+  const w1 = new GB(), R = sp.wr, tw = .36;
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R, R, tw, 22, [.04, .042, .05]); w1.reset();
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .74, R * .74, tw + .018, 7, [.09, .095, .115]); w1.reset();
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .62, R * .62, tw + .026, 7, [.055, .058, .072]); w1.reset();
+  for (let k = 0; k < 7; k++) {
+    const a = k / 7 * 6.2832;
+    w1.at([0, Math.cos(a) * R * .38, Math.sin(a) * R * .38], [0, a, 0]).box(tw + .042, R * .54, .075, [.11, .12, .145]); w1.reset();
+  }
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .18, R * .18, tw + .052, 7, [.07, .075, .09]); w1.reset();
+  M.wheel = G3.mesh(w1, { col: [1, 1, 1], refl: .25, shin: 45 });
+  M.cTop = yPk; M.cZm = .10; M.rz = rz;
   return M;
 }
 
+function mkUzPlate() {
+  return cvs(256, 64, (g) => {
+    g.fillStyle = "#f5f7fa"; g.fillRect(0, 0, 256, 64);
+    g.fillStyle = "#1248a8"; g.fillRect(4, 4, 34, 56);
+    g.fillStyle = "#fff"; g.font = "900 16px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("UZ", 21, 36);
+    g.fillStyle = "#111827"; g.fillRect(88, 8, 3, 48);
+    g.strokeStyle = "#111827"; g.lineWidth = 4; g.strokeRect(2, 2, 252, 60);
+    g.font = "900 32px Arial Black,Arial,sans-serif"; g.fillText("01", 63, 34); g.fillText("777 AAA", 172, 34);
+  });
+}
+let UZ_PLATE_TEX = null;
+const CAR_LOFTS = {
+  sport: {
+    p: 3.4, cp: 2.8,
+    body: [[-2.34,.60,.11,.66],[-2.22,.64,.20,.90],[-1.85,.66,.27,.97],[-1.25,.66,.29,.99],[-.45,.63,.26,.94],[.45,.61,.25,.94],[1.25,.58,.23,.95],[1.85,.53,.18,.90],[2.20,.47,.12,.76],[2.36,.43,.07,.54]],
+    cab: [[-1.65,.88,.05,.38],[-1.15,.98,.15,.60],[-.45,1.06,.22,.70],[.25,1.06,.22,.70],[.82,.96,.16,.64],[1.22,.82,.07,.54],[1.42,.74,.03,.44]]
+  },
+  muscle: {
+    p: 4.0, cp: 3.2,
+    body: [[-2.42,.64,.14,.74],[-2.30,.68,.24,.92],[-1.85,.70,.29,.96],[-1.15,.70,.30,.97],[-.20,.69,.29,.95],[.85,.69,.29,.95],[1.65,.66,.26,.94],[2.18,.60,.20,.88],[2.38,.54,.13,.76],[2.46,.49,.08,.60]],
+    cab: [[-1.55,.94,.05,.46],[-1.05,1.06,.18,.68],[-.35,1.14,.24,.75],[.45,1.14,.24,.75],[.98,1.03,.16,.70],[1.32,.90,.06,.60]]
+  },
+  sedan: {
+    p: 3.8, cp: 3.2,
+    body: [[-2.36,.64,.13,.70],[-2.24,.68,.23,.89],[-1.80,.70,.28,.93],[-1.00,.70,.29,.94],[0,.69,.28,.93],[1.00,.68,.27,.93],[1.72,.64,.23,.91],[2.16,.57,.17,.84],[2.34,.51,.11,.70],[2.40,.47,.06,.54]],
+    cab: [[-1.62,.92,.05,.46],[-1.12,1.08,.20,.69],[-.38,1.16,.25,.76],[.52,1.16,.25,.75],[1.06,1.03,.17,.69],[1.38,.88,.06,.58]]
+  },
+  hatch: {
+    p: 4.2, cp: 3.6,
+    body: [[-2.14,.70,.16,.76],[-2.02,.76,.28,.91],[-1.60,.78,.34,.95],[-.80,.78,.35,.95],[.40,.77,.34,.95],[1.25,.75,.32,.94],[1.78,.69,.26,.91],[2.06,.61,.18,.83],[2.18,.55,.11,.68]],
+    cab: [[-1.92,1.08,.07,.58],[-1.64,1.26,.24,.74],[-.85,1.32,.28,.78],[.35,1.32,.28,.78],[.92,1.18,.20,.72],[1.26,.98,.07,.62]]
+  },
+  bugatti: {
+    p: 3.2, cp: 2.6,
+    body: [[-2.44,.65,.12,.72],[-2.32,.67,.22,.96],[-1.95,.68,.28,1.02],[-1.30,.66,.29,1.04],[-.40,.62,.26,.98],[.50,.59,.24,.97],[1.30,.56,.22,.98],[1.92,.51,.17,.92],[2.28,.45,.11,.76],[2.46,.42,.06,.54]],
+    cab: [[-1.70,.88,.04,.34],[-1.18,.98,.13,.56],[-.48,1.05,.19,.66],[.22,1.05,.19,.66],[.80,.94,.14,.60],[1.20,.80,.06,.50],[1.40,.72,.03,.40]]
+  },
+  ferrari: {
+    p: 3.1, cp: 2.5,
+    body: [[-2.38,.60,.11,.68],[-2.26,.63,.20,.93],[-1.88,.64,.26,.99],[-1.20,.63,.27,1.00],[-.35,.58,.23,.94],[.55,.56,.22,.95],[1.32,.53,.19,.96],[1.92,.48,.14,.90],[2.26,.43,.09,.74],[2.42,.40,.05,.48]],
+    cab: [[-1.62,.84,.04,.34],[-1.10,.94,.12,.55],[-.42,1.01,.18,.65],[.22,1.01,.18,.65],[.78,.91,.13,.59],[1.18,.78,.06,.49],[1.38,.70,.03,.38]]
+  }
+};
+function superParts(type) {
+  const sp = SPEC[type], hw = sp.hw, M = {}, isB = type === "bugatti";
+  const paint = new GB(), glass = new GB(), trim = new GB(), acc = new GB(), lf = new GB(), lr = new GB(), beam = new GB(), shadow = new GB(), plate = new GB();
+  const W3 = [1, 1, 1], CB = [.045, .05, .065], BK = [.02, .022, .03], CR = [.88, .90, .95], TI = [.68, .70, .74];
+
+  if (isB) {
+    // ===== BUGATTI CHIRON: yuqori aniqlikdagi parametrik 3D kuzov (48x34 sirt) + silliq 3D C-yoy naychasi + aniq rasmdagi detallar =====
+    const fz = 2.44, rz = -2.44;
+    const NAVY = [.58, .30, .46]; // sp.col [.13,.56,.96] ga ko'payganda rasmdagi jiloli Royal Navy chiqadi
+    const lerpArr = (arr, z) => {
+      if (z <= arr[0][0]) return arr[0][1];
+      for (let i = 0; i < arr.length - 1; i++) {
+        if (z <= arr[i + 1][0]) {
+          const t = (z - arr[i][0]) / (arr[i + 1][0] - arr[i][0]);
+          const s = t * t * (3 - 2 * t);
+          return arr[i][1] + (arr[i + 1][1] - arr[i][1]) * s;
+        }
+      }
+      return arr[arr.length - 1][1];
+    };
+    const HW_P = [[-2.44,.76],[-2.32,.93],[-2.02,1.03],[-1.45,1.05],[-.85,1.01],[-.15,.97],[.55,.98],[1.42,1.01],[1.96,.96],[2.28,.83],[2.44,.52]];
+    const YB_P = [[-2.44,.30],[-2.15,.23],[-1.50,.21],[1.50,.21],[2.20,.22],[2.44,.26]];
+    const YL_P = [[-2.44,.83],[-2.10,.88],[-1.45,.91],[-.70,.87],[.10,.84],[.95,.82],[1.48,.80],[1.98,.70],[2.30,.57],[2.44,.47]];
+    const YR_P = [[-2.44,.85],[-2.05,.92],[-1.45,.99],[-.85,1.12],[-.25,1.21],[.25,1.21],[.75,1.10],[1.22,.86],[1.65,.74],[2.15,.60],[2.44,.48]];
+    const CW_P = [[-2.44,.52],[-1.85,.62],[-1.15,.68],[-.35,.70],[.35,.69],[.95,.62],[1.32,.52],[1.85,.50],[2.44,.30]];
+
+    // Yarim kesim: t=0 (pastki markaz) -> t=1 (tom markazi), 17 nuqta -> jami 34 nuqta aylanasi
+    const halfProf = (z) => {
+      const hw = lerpArr(HW_P, z), yb = lerpArr(YB_P, z), yl = lerpArr(YL_P, z), yr = lerpArr(YR_P, z), cw = lerpArr(CW_P, z);
+      const rw = Math.min(cw * .78, hw * .72);
+      const pts = [];
+      // 0..2: tekis pastki taglik va yubka burchagi
+      pts.push([0, yb], [hw * .84, yb], [hw * .96, yb + .055]);
+      // 3..7: mushakdor yon kuzov (belgacha silliq bo'rtma)
+      for (let i = 1; i <= 5; i++) {
+        const f = i / 5, a = f * Math.PI;
+        const bulge = Math.sin(a) * .045;
+        const x = hw * (.96 + bulge - f * .04);
+        const y = yb + .055 + (yl - yb - .055) * Math.pow(f, .92);
+        pts.push([x, y]);
+      }
+      // 8..9: yumaloq yelka (beltline -> oyna/kapot asosi)
+      pts.push([hw * .84 + cw * .16, yl + (yr - yl) * .12]);
+      pts.push([cw * 1.03, yl + (yr - yl) * .26]);
+      // 10..13: silliq kabina / qiya orqa qanot (tumblehome)
+      for (let i = 1; i <= 4; i++) {
+        const f = i / 4;
+        const x = cw * 1.03 + (rw - cw * 1.03) * Math.pow(f, 1.15);
+        const y = yl + (yr - yl) * (.26 + .64 * Math.pow(f, .92));
+        pts.push([x, y]);
+      }
+      // 14..16: yumaloq tom va markaziy gumbaz
+      pts.push([rw * .72, yr - (yr - yl) * .03]);
+      pts.push([rw * .36, yr + .012]);
+      pts.push([0, yr + .022]);
+      return pts;
+    };
+
+    // Rasmdagi aniq C-yoy chizig'i: y balandlikda qaysi z dan oldini och ko'k, orqasini to'q ko'k qilish
+    const cCurveZ = (y) => {
+      const yn = clamp((y - .38) / (.82), 0, 1); // 0=pastki eshik, 1=tom cheti
+      // C harfi orqaga bukiladi: o'rtada z = -0.68, pastda -0.25, tepada +0.42
+      return -.68 + Math.pow((yn - .46) * 1.85, 2) * .72 + (yn > .72 ? (yn - .72) * 1.6 : 0);
+    };
+
+    // 3D kuzov panjarasini qurish
+    const NZ = 46, Zs = [];
+    for (let i = 0; i <= NZ; i++) {
+      const u = i / NZ;
+      // Old va orqa uchlarida zichroq kesimlar (silliq burilish uchun)
+      const s = u < .15 ? u / .15 * .12 : u > .85 ? .88 + (u - .85) / .15 * .12 : .12 + (u - .15) / .70 * .76;
+      Zs.push(rz + (fz - rz) * s);
+    }
+    const rings = Zs.map(z => {
+      const hp = halfProf(z), ring = [];
+      for (let k = 0; k < hp.length; k++) ring.push([hp[k][0], hp[k][1], z]);
+      for (let k = hp.length - 2; k >= 1; k--) ring.push([-hp[k][0], hp[k][1], z]);
+      return ring;
+    });
+    const NR = rings[0].length, K = rings.length;
+    const nrmAt = (i, j) => {
+      const i0 = Math.max(0, i - 1), i1 = Math.min(K - 1, i + 1);
+      const j0 = (j - 1 + NR) % NR, j1 = (j + 1) % NR;
+      const a = rings[i0][j], b = rings[i1][j], c = rings[i][j0], d = rings[i][j1];
+      const dz = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const du = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
+      let nx = du[1] * dz[2] - du[2] * dz[1], ny = du[2] * dz[0] - du[0] * dz[2], nz = du[0] * dz[1] - du[1] * dz[0];
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      const P = rings[i][j];
+      if (nx * P[0] + ny * (P[1] - .62) + nz * (P[2] * .08) < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      return [nx, ny, nz];
+    };
+    const colAtP = (P, n) => {
+      const x = Math.abs(P[0]), y = P[1], z = P[2];
+      const sh = .86 + .14 * Math.max(0, n[1]);
+      // Rasmdagidek: pastki yubka/splitter (y < 0.34), tom (y > 1.14 va z < 0.92), va C-yoydan orqa qism = TO'Q KO'K (Royal Navy)
+      const isRoof = y > 1.12 && z < .96;
+      const isSkirt = y < .345;
+      const isRear = z < cCurveZ(y);
+      const isNavy = isRoof || isSkirt || isRear;
+      if (isNavy) return [NAVY[0] * sh, NAVY[1] * sh, NAVY[2] * sh];
+      return [sh, sh, sh];
+    };
+    for (let i = 0; i < K - 1; i++) for (let j = 0; j < NR; j++) {
+      const j2 = (j + 1) % NR, q = [[i, j], [i, j2], [i + 1, j2], [i + 1, j]];
+      for (const k of [0, 1, 2, 0, 2, 3]) {
+        const a = q[k][0], b = q[k][1], P = rings[a][b], n = nrmAt(a, b);
+        paint.v(P[0], P[1], P[2], n[0], n[1], n[2], colAtP(P, n), b / NR, a / (K - 1));
+      }
+    }
+    // Old va orqa qopqoqlar
+    for (const [idx, nz, col] of [[0, -1, NAVY], [K - 1, 1, [1, 1, 1]]]) {
+      const ctr = [0, (rings[idx][0][1] + rings[idx][16][1]) * .5, rings[idx][0][2]];
+      for (let j = 0; j < NR; j++) {
+        const P0 = rings[idx][j], P1 = rings[idx][(j + 1) % NR], ord = nz > 0 ? [ctr, P0, P1] : [ctr, P1, P0];
+        for (const P of ord) paint.v(P[0], P[1], P[2], 0, 0, nz, col, .5, .5);
+      }
+    }
+
+    // Silliq 3D naycha (tube) yasovchi — C-yoy va taqa panjarani 100% silliq qilish uchun
+    const sweepTube = (gb, pts, r, seg, col) => {
+      const M2 = pts.length, V = [];
+      for (let i = 0; i < M2; i++) {
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(M2 - 1, i + 1)];
+        let tx = p1[0] - p0[0], ty = p1[1] - p0[1], tz = p1[2] - p0[2];
+        const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+        let ux = 0, uy = 1, uz = 0;
+        if (Math.abs(ty) > .9) { ux = 0; uy = 0; uz = 1; }
+        let bx = ty * uz - tz * uy, by = tz * ux - tx * uz, bz = tx * uy - ty * ux;
+        const bl = Math.hypot(bx, by, bz) || 1; bx /= bl; by /= bl; bz /= bl;
+        let nx = by * tz - bz * ty, ny = bz * tx - bx * tz, nz = bx * ty - by * tx;
+        const ring = [];
+        for (let j = 0; j < seg; j++) {
+          const a = j / seg * 6.2832, cs = Math.cos(a), sn = Math.sin(a);
+          const dx = bx * cs + nx * sn, dy = by * cs + ny * sn, dz = bz * cs + nz * sn;
+          ring.push([pts[i][0] + dx * r, pts[i][1] + dy * r, pts[i][2] + dz * r, dx, dy, dz]);
+        }
+        V.push(ring);
+      }
+      for (let i = 0; i < M2 - 1; i++) for (let j = 0; j < seg; j++) {
+        const j2 = (j + 1) % seg, q = [[i, j], [i, j2], [i + 1, j2], [i + 1, j]];
+        for (const k of [0, 1, 2, 0, 2, 3]) { const v = V[q[k][0]][q[k][1]]; gb.v(v[0], v[1], v[2], v[3], v[4], v[5], col, 0, 0); }
+      }
+    };
+
+    // Qoraytirilgan yaxlit oyna (old oyna + yon oynalar — kuzov sirtiga 100% mos)
+    for (let i = 0; i < K - 1; i++) {
+      const zm = (Zs[i] + Zs[i + 1]) * .5;
+      // Old oyna (z: 0.35..1.25) va yon oynalar (z: -0.58..0.82)
+      for (let j = 0; j < NR; j++) {
+        const j2 = (j + 1) % NR;
+        const kA = j <= 16 ? j : NR - j;
+        const isSideWin = (kA >= 10 && kA <= 13 && zm > -.55 && zm < .86);
+        const isFrontWin = (kA >= 10 && kA <= 16 && zm >= .52 && zm < 1.24);
+        const isRearWin = (kA >= 13 && kA <= 16 && zm > -1.45 && zm < -.72);
+        if (!isSideWin && !isFrontWin && !isRearWin) continue;
+        const q = [[i, j], [i, j2], [i + 1, j2], [i + 1, j]];
+        for (const k of [0, 1, 2, 0, 2, 3]) {
+          const a = q[k][0], b = q[k][1], P = rings[a][b], n = nrmAt(a, b);
+          glass.v(P[0] + n[0] * .014, P[1] + n[1] * .014, P[2] + n[2] * .014, n[0], n[1], n[2], isRearWin ? [.05, .07, .12] : [.06, .11, .19], 0, 0);
+        }
+      }
+    }
+
+    // Rasmdagi MASHHUR SILLIQ KUMUSH C-YOY NAYCHASI (kuzov sirtiga 100% yopishib aylanadi!)
+    for (const s of [-1, 1]) {
+      const cTube = [];
+      // 1) Old oyna chetidan tom bo'ylab orqaga -> 2) eshik ortidan pastga -> 3) eshik tagidan oldinga
+      const rawC = [
+        [.62, 1.02, .76], [.64, 1.11, .52], [.65, 1.17, .24], [.66, 1.18, -.06],
+        [.68, 1.14, -.34], [.76, 1.04, -.56], [.88, .92, -.68], [.98, .78, -.72],
+        [1.01, .62, -.68], [1.00, .48, -.52], [.98, .40, -.24], [.97, .38, .12],
+        [.97, .38, .48], [.98, .39, .82]
+      ];
+      for (const p of rawC) cTube.push([s * (p[0] + .018), p[1], p[2]]);
+      sweepTube(acc, cTube, .026, 8, CR);
+
+      // Eshik ortidagi chuqur qora havo kirishi (C-yoy ichida)
+      trim.at([s * .97, .66, -.52]).box(.09, .38, .54, BK); trim.reset();
+      // G'ildirak arkalari (ichki qora chuqurlik)
+      for (const wz of sp.wz) {
+        trim.at([s * .96, sp.wr + .04, wz], [0, 0, Math.PI / 2]).cyl(sp.wr + .075, sp.wr + .075, .18, 22, BK); trim.reset();
+      }
+      // Aerodinamik och ko'k ko'zgu (ingichka to'q ko'k oyoqchada)
+      trim.at([s * .78, .92, .68]).box(.16, .024, .052, [.07, .12, .24]); trim.reset();
+      paint.at([s * .90, .95, .66]).box(.18, .072, .11, [1, 1, 1]); paint.reset();
+
+      // CHIRON 4-nuqtali aniq kvadrat LED faralar (gorizontal qora uyada — FRONT rasmdagidek)
+      trim.at([s * .64, .56, fz - .14], [0, s * .14, 0]).box(.52, .10, .14, BK); trim.reset();
+      for (let d = 0; d < 4; d++) {
+        lf.at([s * (.44 + d * .125), .56, fz - .065 - d * .022], [0, s * .14, 0]).box(.078, .052, .045, [.94, .98, 1]); lf.reset();
+      }
+      // Pastki keng old havo kirishlari + o'rtasida och ko'k gorizontal chiziq (FRONT rasmdagidek)
+      trim.at([s * .62, .35, fz - .09], [0, s * .12, 0]).box(.58, .15, .14, BK); trim.reset();
+      paint.at([s * .62, .36, fz - .015], [0, s * .12, 0]).box(.56, .032, .04, [1, 1, 1]); paint.reset();
+    }
+
+    // MASHHUR BALAND TAQA (HORSESHOE) OLD PANJARASI — silliq kumush yoy naycha + qora setka + qizil EB emblema
+    const hsPts = [];
+    for (let i = 0; i <= 14; i++) {
+      const u = i / 14;
+      let x, y;
+      if (u < .25) { const t = u / .25; x = -.19 + t * .01; y = .27 + t * .30; }
+      else if (u <= .75) { const a = Math.PI - (u - .25) / .50 * Math.PI; x = Math.cos(a) * .18; y = .57 + Math.sin(a) * .13; }
+      else { const t = (u - .75) / .25; x = .18 + t * .01; y = .57 - t * .30; }
+      hsPts.push([x, y, fz + .018]);
+    }
+    sweepTube(acc, hsPts, .022, 8, CR);
+    trim.at([0, .43, fz + .01]).box(.34, .30, .05, BK); trim.reset();
+    trim.at([0, .57, fz + .01], [Math.PI / 2, 0, 0]).cyl(.17, .17, .05, 16, BK); trim.reset();
+    acc.at([0, .61, fz + .038]).box(.095, .055, .022, [.94, .08, .10]); acc.reset(); // qizil Bugatti EB emblema
+
+    // TOP ko'rinishdagi orqa kapotning ikkita yonma-yon kumush W16 havo yutgichi
+    for (const sx of [-.23, .23]) {
+      trim.at([sx, .98, -1.22], [.10, 0, 0]).box(.21, .05, .52, BK); trim.reset();
+      acc.at([sx, 1.00, -1.16], [.10, 0, 0]).box(.15, .03, .36, CR); acc.reset();
+      trim.at([sx, 1.01, -1.18], [.10, 0, 0]).box(.08, .022, .22, BK); trim.reset();
+    }
+
+    // ORQA QISM (REAR rasmdagidek): keng qora panjara + ingichka to'liq kenglikdagi qizil LED + markaziy qizil emblema + spoyler + qo'shaloq markaziy xrom glushitel
+    trim.at([0, .63, rz + .02]).box(1.76, .28, .12, BK); trim.reset();
+    lr.at([0, .67, rz - .025]).box(1.70, .042, .05, [1, .05, .07]); lr.reset();
+    acc.at([0, .735, rz - .02]).box(.095, .048, .02, [.94, .08, .10]); acc.reset();
+    // Aktiv ko'tarilgan to'q ko'k spoyler (2 ta ingichka qora ustunda)
+    for (const s of [-1, 1]) { trim.at([s * .44, .95, rz + .24], [.14, 0, 0]).box(.04, .22, .12, BK); trim.reset(); }
+    paint.at([0, 1.05, rz + .20], [-.08, 0, 0]).box(1.56, .036, .32, NAVY); paint.reset();
+    // Orqa diffuzor + 4 ta qanotcha + qo'shaloq trapesiya markaziy xrom glushitel
+    trim.at([0, .32, rz + .02]).box(1.74, .17, .22, [.04, .06, .11]); trim.reset();
+    for (const x of [-.66, -.44, .44, .66]) { trim.at([x, .29, rz - .07]).box(.03, .13, .16, BK); trim.reset(); }
+    for (const x of [-.14, .14]) {
+      acc.at([x, .36, rz - .04]).box(.22, .105, .15, TI); acc.reset();
+      trim.at([x, .36, rz - .115]).box(.16, .068, .03, BK); trim.reset();
+    }
+    if (!UZ_PLATE_TEX) UZ_PLATE_TEX = G3.tex(mkUzPlate());
+    plate.quad([-.24, .48, rz - .03], [.24, .48, rz - .03], [.24, .57, rz - .03], [-.24, .57, rz - .03], [0, 0, -1], W3, [1, 0, 0, 0, 0, 1, 1, 1]);
+    beam.quad([-.85, .1, fz], [.85, .1, fz], [6.4, .1, fz + 18], [-6.4, .1, fz + 18], [0, 1, 0], [[.65, .78, .94], [.65, .78, .94], [0, 0, 0], [0, 0, 0]]);
+    shadow.at([0, .04, 0]).plane(hw * 2 + 1.0, (fz - rz) + 1.0, W3);
+    M.cTop = 1.23; M.cZm = -.12; M.rz = rz;
+  } else {
+    // ===== FERRARI 812 COMPETIZIONE V12 (rasmdagi aniq ko'rinish: 48x34 parametrik kuzov, uzun kapot, ko'ndalang karbon chiziq, 6 ta orqa ventilyatsiya, 4 dumaloq orqa fara) =====
+    const fz = 2.44, rz = -2.40;
+    const CARB = [.11, .12, .15]; // qora karbon (paint sp.col ga ko'payganda to'q karbon-kulrang)
+    const lerpArr = (arr, z) => {
+      if (z <= arr[0][0]) return arr[0][1];
+      for (let i = 0; i < arr.length - 1; i++) {
+        if (z <= arr[i + 1][0]) {
+          const t = (z - arr[i][0]) / (arr[i + 1][0] - arr[i][0]);
+          const s = t * t * (3 - 2 * t);
+          return arr[i][1] + (arr[i + 1][1] - arr[i][1]) * s;
+        }
+      }
+      return arr[arr.length - 1][1];
+    };
+    // Old-dvigatelli V12 GT proportsiyalari: uzun past kapot + orqaroqqa surilgan kabina + ko'tarilgan ducktail quyruq
+    const HW_P = [[-2.40,.78],[-2.26,.94],[-1.94,1.03],[-1.40,1.05],[-.75,.99],[-.05,.96],[.65,.97],[1.42,1.01],[1.98,.96],[2.28,.82],[2.44,.50]];
+    const YB_P = [[-2.40,.29],[-2.12,.22],[-1.50,.20],[1.50,.20],[2.18,.21],[2.44,.25]];
+    const YL_P = [[-2.40,.87],[-2.18,.88],[-1.50,.89],[-.80,.86],[-.05,.82],[.75,.80],[1.45,.78],[1.95,.68],[2.28,.55],[2.44,.45]];
+    const YR_P = [[-2.40,.89],[-2.10,.94],[-1.50,1.04],[-.92,1.16],[-.42,1.21],[.02,1.19],[.45,1.05],[.82,.82],[1.45,.76],[2.02,.65],[2.44,.46]];
+    const CW_P = [[-2.40,.54],[-1.85,.63],[-1.15,.68],[-.45,.69],[.15,.66],[.72,.58],[1.20,.54],[1.85,.50],[2.44,.28]];
+
+    const halfProf = (z) => {
+      const hw = lerpArr(HW_P, z), yb = lerpArr(YB_P, z), yl = lerpArr(YL_P, z), yr = lerpArr(YR_P, z), cw = lerpArr(CW_P, z);
+      const rw = Math.min(cw * .78, hw * .72);
+      const pts = [];
+      pts.push([0, yb], [hw * .84, yb], [hw * .96, yb + .05]);
+      for (let i = 1; i <= 5; i++) {
+        const f = i / 5, a = f * Math.PI;
+        const bulge = Math.sin(a) * .045;
+        const x = hw * (.96 + bulge - f * .045);
+        const y = yb + .05 + (yl - yb - .05) * Math.pow(f, .92);
+        pts.push([x, y]);
+      }
+      pts.push([hw * .82 + cw * .18, yl + (yr - yl) * .12]);
+      pts.push([cw * 1.02, yl + (yr - yl) * .25]);
+      for (let i = 1; i <= 4; i++) {
+        const f = i / 4;
+        const x = cw * 1.02 + (rw - cw * 1.02) * Math.pow(f, 1.15);
+        const y = yl + (yr - yl) * (.25 + .66 * Math.pow(f, .92));
+        pts.push([x, y]);
+      }
+      pts.push([rw * .72, yr - (yr - yl) * .025]);
+      pts.push([rw * .36, yr + .012]);
+      pts.push([0, yr + .022]);
+      return pts;
+    };
+
+    const NZ = 46, Zs = [];
+    for (let i = 0; i <= NZ; i++) {
+      const u = i / NZ;
+      const s = u < .15 ? u / .15 * .12 : u > .85 ? .88 + (u - .85) / .15 * .12 : .12 + (u - .15) / .70 * .76;
+      Zs.push(rz + (fz - rz) * s);
+    }
+    const rings = Zs.map(z => {
+      const hp = halfProf(z), ring = [];
+      for (let k = 0; k < hp.length; k++) ring.push([hp[k][0], hp[k][1], z]);
+      for (let k = hp.length - 2; k >= 1; k--) ring.push([-hp[k][0], hp[k][1], z]);
+      return ring;
+    });
+    const NR = rings[0].length, K = rings.length;
+    const nrmAt = (i, j) => {
+      const i0 = Math.max(0, i - 1), i1 = Math.min(K - 1, i + 1);
+      const j0 = (j - 1 + NR) % NR, j1 = (j + 1) % NR;
+      const a = rings[i0][j], b = rings[i1][j], c = rings[i][j0], d = rings[i][j1];
+      const dz = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const du = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
+      let nx = du[1] * dz[2] - du[2] * dz[1], ny = du[2] * dz[0] - du[0] * dz[2], nz = du[0] * dz[1] - du[1] * dz[0];
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      const P = rings[i][j];
+      if (nx * P[0] + ny * (P[1] - .60) + nz * (P[2] * .08) < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      return [nx, ny, nz];
+    };
+    const colAtP = (P, n) => {
+      const x = Math.abs(P[0]), y = P[1], z = P[2];
+      const sh = .86 + .14 * Math.max(0, n[1]);
+      // Pastki karbon yubka + rasmdagi mashhur kapot bo'ylab ko'ndalang QORA KARBON chiziq (z: 1.05..1.42)
+      const isSkirt = y < .29;
+      const isHoodBlade = z > 1.04 && z < 1.38 && y > .68 && x < .88;
+      if (isSkirt || isHoodBlade) return [CARB[0] * sh, CARB[1] * sh, CARB[2] * sh];
+      return [sh, sh, sh];
+    };
+    for (let i = 0; i < K - 1; i++) for (let j = 0; j < NR; j++) {
+      const j2 = (j + 1) % NR, q = [[i, j], [i, j2], [i + 1, j2], [i + 1, j]];
+      for (const k of [0, 1, 2, 0, 2, 3]) {
+        const a = q[k][0], b = q[k][1], P = rings[a][b], n = nrmAt(a, b);
+        paint.v(P[0], P[1], P[2], n[0], n[1], n[2], colAtP(P, n), b / NR, a / (K - 1));
+      }
+    }
+    for (const [idx, nz] of [[0, -1], [K - 1, 1]]) {
+      const ctr = [0, (rings[idx][0][1] + rings[idx][16][1]) * .5, rings[idx][0][2]];
+      for (let j = 0; j < NR; j++) {
+        const P0 = rings[idx][j], P1 = rings[idx][(j + 1) % NR], ord = nz > 0 ? [ctr, P0, P1] : [ctr, P1, P0];
+        for (const P of ord) paint.v(P[0], P[1], P[2], 0, 0, nz, [1, 1, 1], .5, .5);
+      }
+    }
+
+    // Qoraytirilgan yaxlit oyna (orqaroqqa surilgan GT kabina: old oyna va yon oynalar)
+    for (let i = 0; i < K - 1; i++) {
+      const zm = (Zs[i] + Zs[i + 1]) * .5;
+      for (let j = 0; j < NR; j++) {
+        const j2 = (j + 1) % NR;
+        const kA = j <= 16 ? j : NR - j;
+        const isSideWin = (kA >= 10 && kA <= 13 && zm > -1.08 && zm < .42);
+        const isFrontWin = (kA >= 10 && kA <= 16 && zm >= .12 && zm < .86);
+        if (!isSideWin && !isFrontWin) continue;
+        const q = [[i, j], [i, j2], [i + 1, j2], [i + 1, j]];
+        for (const k of [0, 1, 2, 0, 2, 3]) {
+          const a = q[k][0], b = q[k][1], P = rings[a][b], n = nrmAt(a, b);
+          glass.v(P[0] + n[0] * .014, P[1] + n[1] * .014, P[2] + n[2] * .014, n[0], n[1], n[2], [.05, .09, .16], 0, 0);
+        }
+      }
+    }
+
+    // TOP ko'rinishdagi qizil orqa fastback kapotidagi 6 ta qora aerodinamik havo teshigi (3 chap + 3 o'ng)
+    for (const s of [-1, 1]) {
+      for (let v = 0; v < 3; v++) {
+        trim.at([s * (.24 + v * .13), 1.06 - v * .035, -1.25 - v * .24], [.18, s * .10, 0]).box(.065, .03, .26, BK); trim.reset();
+      }
+    }
+
+    // OLD QISM (FRONT rasmdagidek): keng pastki qora radiator panjarasi + markazda kumush otcha + yon havo pardalari + karbon splitter + sariq nishon
+    trim.at([0, .33, fz - .04]).box(1.52, .19, .16, BK); trim.reset();
+    trim.at([0, .23, fz - .02]).box(hw * 1.94, .048, .32, CB); trim.reset(); // karbon splitter
+    acc.at([0, .34, fz + .042]).box(.055, .095, .02, CR); acc.reset(); // panjara markazidagi kumush Ferrari otchasi
+    acc.at([0, .50, fz - .02]).box(.065, .085, .022, [1, .84, .04]); acc.reset(); // old sariq Ferrari nishoni
+
+    for (const s of [-1, 1]) {
+      // Old burchaklardagi vertikal qora havo kirishi (FRONT va 3/4 rasmdagidek)
+      trim.at([s * .78, .36, fz - .10], [0, s * .22, 0]).box(.16, .20, .16, BK); trim.reset();
+      // Sariq Scuderia Ferrari yon qalqoni (old g'ildirak orqasida — LEFT/RIGHT SIDE rasmdagidek)
+      acc.at([s * (hw + .014), .68, .86]).box(.022, .105, .082, [1, .84, .04]); acc.reset();
+      // Karbon yon yubka + orqa burchak qanotchasi
+      trim.at([s * (hw + .008), .25, -.04]).box(.085, .07, 3.22, CB); trim.reset();
+      // G'ildirak arkalari
+      for (const wz of sp.wz) {
+        trim.at([s * .96, sp.wr + .04, wz], [0, 0, Math.PI / 2]).cyl(sp.wr + .075, sp.wr + .075, .18, 22, BK); trim.reset();
+      }
+      // Aerodinamik qizil yon ko'zgu (ingichka oyoqchada)
+      trim.at([s * .76, .91, .34]).box(.16, .024, .052, CB); trim.reset();
+      paint.at([s * .88, .94, .32]).box(.18, .072, .11, [1, 1, 1]); paint.reset();
+
+      // Egri cho'zilgan Ferrari 812 old LED faralari (FRONT va 3/4 rasmdagidek)
+      trim.at([s * .68, .59, fz - .34], [-.18, s * .22, 0]).box(.22, .075, .66, BK); trim.reset();
+      lf.at([s * .69, .61, fz - .32], [-.18, s * .22, 0]).box(.085, .036, .58, [.95, .98, 1]); lf.reset();
+      lf.at([s * .61, .53, fz - .08], [0, s * .26, 0]).box(.20, .036, .065, [.95, .98, 1]); lf.reset();
+
+      // ORQA QISM (REAR rasmdagidek): 4 ta klassik DUMALOQ Ferrari orqa LED farasi (halqa + qora markaz)
+      for (const ox of [.54, .76]) {
+        lr.at([s * ox, .76, rz - .005], [Math.PI / 2, 0, 0]).cyl(.086, .086, .06, 16, [1, .05, .06]); lr.reset();
+        trim.at([s * ox, .76, rz - .034], [Math.PI / 2, 0, 0]).cyl(.046, .046, .03, 12, BK); trim.reset();
+      }
+      // Orqa burchaklardagi 3-qatorli vertikal qora havo chiqarish tirqishlari (REAR rasmdagidek)
+      trim.at([s * .84, .50, rz + .04]).box(.18, .30, .14, BK); trim.reset();
+      for (let sl = 0; sl < 3; sl++) {
+        paint.at([s * .84, .42 + sl * .08, rz - .015]).box(.16, .022, .04, [1, 1, 1]); paint.reset();
+      }
+    }
+
+    // Orqa markaziy kumush Ferrari otchasi + pastki qora panel + massiv F1 diffuzor + qo'shaloq markaziy trapesiya glushitellar (REAR rasmdagidek)
+    acc.at([0, .74, rz - .015]).box(.052, .085, .02, CR); acc.reset();
+    trim.at([0, .48, rz + .02]).box(1.18, .22, .12, BK); trim.reset();
+    trim.at([0, .30, rz + .02]).box(1.78, .17, .22, CB); trim.reset();
+    for (const x of [-.66, -.44, .44, .66]) { trim.at([x, .27, rz - .07]).box(.03, .13, .16, BK); trim.reset(); }
+    for (const x of [-.14, .14]) {
+      acc.at([x, .35, rz - .04]).box(.22, .10, .15, TI); acc.reset();
+      trim.at([x, .35, rz - .115]).box(.16, .065, .03, BK); trim.reset();
+    }
+    if (!UZ_PLATE_TEX) UZ_PLATE_TEX = G3.tex(mkUzPlate());
+    plate.quad([-.24, .54, rz - .03], [.24, .54, rz - .03], [.24, .63, rz - .03], [-.24, .63, rz - .03], [0, 0, -1], W3, [1, 0, 0, 0, 0, 1, 1, 1]);
+    beam.quad([-.85, .1, fz], [.85, .1, fz], [6.2, .1, fz + 17], [-6.2, .1, fz + 17], [0, 1, 0], [[.72, .76, .84], [.72, .76, .84], [0, 0, 0], [0, 0, 0]]);
+    shadow.at([0, .04, 0]).plane(hw * 2 + 1.0, (fz - rz) + 1.0, W3);
+    M.cTop = 1.22; M.cZm = -.35; M.rz = rz;
+  }
+
+  M.paint = G3.mesh(paint, { col: sp.col, refl: .88, shin: 145 });
+  M.glass = G3.mesh(glass, { col: [.05, .09, .16], refl: 1.0, shin: 195 });
+  M.trim = G3.mesh(trim, { col: [1, 1, 1], refl: .28, shin: 55 });
+  M.acc = G3.mesh(acc, { col: [1, 1, 1], refl: .95, shin: 160 });
+  M.plate = G3.mesh(plate, { tex: UZ_PLATE_TEX, refl: .15, shin: 30 });
+  M.lf = G3.mesh(lf, { col: [1, 1, 1], emis: 2.0, unlit: true });
+  M.lr = G3.mesh(lr, { col: [1, 1, 1], emis: 1.35, unlit: true });
+  M.beam = G3.mesh(beam, { col: [1, 1, 1], alpha: .55, add: true });
+  M.shadow = G3.mesh(shadow, { col: [0, 0, 0], alpha: .60, blend: true, tex: GLOW });
+
+  // Giperkar uchun maxsus quyma diskalar (Bugatti to'q ko'k 10-spitsali / Ferrari to'q kulrang-ko'k 5-juft Y-spitsali) + keramik tormoz diski + support
+  const w1 = new GB(), R = sp.wr, tw = .35;
+  const rimCol = isB ? [.14, .24, .46] : [.18, .22, .32];
+  const calCol = isB ? [.95, .08, .10] : [.16, .34, .82];
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R, R, tw, 22, [.04, .04, .05]); w1.reset();
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .75, R * .75, tw + .018, 22, rimCol); w1.reset();
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .65, R * .65, tw + .026, 22, [.05, .055, .07]); w1.reset();
+  // Keramik tormoz diski
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .54, R * .54, tw - .03, 18, [.62, .64, .68]); w1.reset();
+  const nSpoke = isB ? 10 : 5;
+  for (let k = 0; k < nSpoke; k++) {
+    const a = k / nSpoke * 6.2832;
+    if (isB) {
+      w1.at([0, Math.cos(a) * R * .35, Math.sin(a) * R * .35], [0, a + .15, 0]).box(tw + .042, R * .58, .034, rimCol); w1.reset();
+    } else {
+      for (const da of [-.11, .11]) {
+        w1.at([0, Math.cos(a + da) * R * .35, Math.sin(a + da) * R * .35], [0, a + da, 0]).box(tw + .042, R * .58, .036, rimCol); w1.reset();
+      }
+    }
+  }
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .15, R * .15, tw + .052, 14, isB ? [.9, .08, .1] : [1, .84, .04]); w1.reset(); // markaziy qopqoq
+  w1.at([0, R * .40, R * .32], [0, 0, 0]).box(tw + .015, R * .26, R * .18, calCol); w1.reset(); // Brembo/Bugatti tormoz supporti
+  M.wheel = G3.mesh(w1, { col: [1, 1, 1], refl: .55, shin: 105 });
+  return M;
+}
 function carParts(type) {
   if (carCache[type]) return carCache[type];
   if (SPEC[type].hyper) return (carCache[type] = hyperParts(type));
+  if (type === "bugatti" || type === "ferrari") return (carCache[type] = superParts(type));
   const sp = SPEC[type], hw = sp.hw, M = {};
-  const paint = new GB(), glass = new GB(), trim = new GB(), lf = new GB(), lr = new GB(), tb = new GB(), wheel = new GB(), beam = new GB(), shadow = new GB();
-  const white = [1, 1, 1];
-  const rot = g => { g.at([0, 0, 0], [-Math.PI / 2, 0, 0]); };
-  // yon profil z-y tekisligida: prism x-y ga chiziladi, uni Y atrofida buramiz
-  const sideProfile = (g, pts, w, col) => { const t = new GB(); t.prism(pts, w, col); const a = t.a; for (let i = 0; i < a.length; i += 11) { const x = a[i], z = a[i + 2], nx = a[i + 3], nz = a[i + 5]; a[i] = z; a[i + 2] = x; a[i + 3] = nz; a[i + 5] = nx; } g.merge(t); };
-  sideProfile(paint, sp.body, hw * 2, white);
-  sideProfile(glass, sp.cab, sp.cabW, white);
-  const cabTop = sp.cab[1][1] + .01, cx0 = (sp.cab[1][0] + sp.cab[2][0]) / 2, cl = sp.cab[2][0] - sp.cab[1][0];
-  paint.at([0, cabTop, cx0]).box(sp.cabW - .04, .07, cl + .1, white); paint.reset();
-  if (sp.stripe) { paint.at([0, sp.body[3][1] + .005, 0]); }
-  paint.reset();
-  trim.at([0, .36, sp.body[0][0] + .02]).box(hw * 2 + .02, .12, .1, [.04, .04, .05]); trim.at([0, .36, -sp.body[0][0] - .02]).box(hw * 2 + .02, .14, .1, [.04, .04, .05]); trim.reset();
-  const fz = sp.body[5][0], rz = sp.body[0][0];
-  trim.at([0, .6, fz + .01]).box(1.2, .2, .06, [.02, .02, .03]); trim.reset();
+  const lfSpec = CAR_LOFTS[type === "police" ? "sedan" : type] || CAR_LOFTS.sedan;
+  const B = lfSpec.body, C = lfSpec.cab;
+  const rz = B[0][0], fz = B[B.length - 1][0];
+  const paint = new GB(), glass = new GB(), trim = new GB(), acc = new GB(), lf = new GB(), lr = new GB(), beam = new GB(), shadow = new GB(), plate = new GB();
+  const W3 = [1, 1, 1], DK = [.05, .055, .07], CR = [.82, .85, .90], CB = [.08, .085, .10];
+
+  // Silliq zamonaviy kuzov (loft + metallik yorug'lik)
+  loft(paint, B, { N: 26, p: lfSpec.p, col: (sn, cs) => {
+    const shade = .84 + .16 * Math.max(0, sn);
+    return [shade, shade, shade];
+  }});
+  // Panoramali qoraytirilgan oyna kabinasi
+  loft(glass, C, { N: 22, p: lfSpec.cp, col: (sn) => sn > .72 ? [.05, .06, .10] : [.07, .11, .19] });
+
+  // Tom paneli (sport/sedan/muscle uchun silliq tom, SUV uchun suzuvchi qora tom + reling)
+  const cTop = C[2][1] + C[2][2], cZ0 = C[1][0] + .1, cZ1 = C[3][0] - .05, cZm = (cZ0 + cZ1) / 2, cLen = Math.max(.6, cZ1 - cZ0);
+  if (type === "hatch") {
+    trim.at([0, cTop - .02, cZm]).box(C[2][3] * 1.65, .06, cLen + .25, [.06, .065, .085]); trim.reset();
+    for (const s of [-1, 1]) { acc.at([s * (C[2][3] * .76), cTop + .04, cZm]).box(.05, .05, cLen + .2, CR); acc.reset(); }
+  } else {
+    paint.at([0, cTop - .025, cZm]).box(C[2][3] * 1.56, .055, cLen * .86, W3); paint.reset();
+    // Panoramali lyuk oynasi
+    glass.at([0, cTop + .006, cZm]).box(C[2][3] * 1.18, .016, cLen * .62, [.04, .06, .12]); glass.reset();
+  }
+
+  // Old splitter, panjara (grille), havo kirishlari va orqa diffuzor
+  const fH = B[B.length - 2][1], rH = B[1][1];
+  trim.at([0, .33, fz - .02]).box(hw * 1.86, .07, .24, CB); trim.reset(); // old splitter
+  trim.at([0, .34, rz + .02]).box(hw * 1.88, .12, .22, CB); trim.reset(); // orqa diffuzor
+  trim.at([0, fH + .01, fz - .02]).box(hw * 1.18, type === "hatch" ? .26 : .19, .09, [.025, .028, .035]); trim.reset(); // old radiator panjarasi
+  acc.at([0, fH + .01, fz + .028]).box(hw * 1.22, .022, .02, CR); acc.reset(); // xrom panjara chizig'i
+  acc.at([0, fH + .01, fz + .032]).cyl(.055, .055, .025, 12, CR); acc.reset(); // brend emblema (old)
+
+  // Diffuzor qanotchalari va qo'shaloq xrom glushitellar
+  for (const x of [-.34, -.12, .12, .34]) { trim.at([x, .32, rz - .08]).box(.03, .10, .14, [.03, .03, .04]); trim.reset(); }
+  const exXs = (type === "bugatti") ? [-.28, -.10, .10, .28] : (type === "ferrari") ? [-.26, .26] : (type === "sport" || type === "muscle") ? [-.68, -.52, .52, .68] : [-.58, .58];
+  for (const x of exXs) {
+    acc.at([x, .36, rz - .07], [Math.PI / 2, 0, 0]).cyl(type === "ferrari" ? .072 : .06, type === "ferrari" ? .072 : .06, .18, 12, CR); acc.reset();
+    trim.at([x, .36, rz - .155], [Math.PI / 2, 0, 0]).cyl(.044, .044, .03, 10, [.02, .02, .025]); trim.reset();
+  }
+
+  // BUGATTI maxsus dizayni: taqa shaklidagi panjara, yon xrom C-chiziq, ikki rangli orqa karbon va markaziy qanot
+  if (type === "bugatti") {
+    // Taqa (horseshoe) old panjarasi
+    acc.at([0, .48, fz + .032]).box(.48, .32, .04, CR); acc.reset();
+    trim.at([0, .47, fz + .046]).box(.39, .26, .03, [.02, .02, .03]); acc.reset();
+    acc.at([0, .61, fz + .056]).box(.12, .055, .02, [.9, .08, .1]); acc.reset(); // qizil Bugatti emblema
+    // Markaziy umurtqa (spine) chizig'i va orqa dvigatel qopqog'i
+    acc.at([0, cTop + .02, -.55]).box(.035, .055, 2.2, CR); acc.reset();
+    trim.at([0, .90, -1.25]).box(1.18, .08, 1.35, [.06, .07, .09]); trim.reset();
+    // Yon xrom C-yoy chizig'i va karbon havo kirishi
+    for (const s of [-1, 1]) {
+      trim.at([s * (hw + .018), .66, -.58]).box(.045, .44, 1.25, [.05, .055, .07]); trim.reset();
+      acc.at([s * (hw + .035), .92, -.25]).box(.03, .042, 1.12, CR); acc.reset();
+      acc.at([s * (hw + .035), .42, -.25]).box(.03, .042, 1.12, CR); acc.reset();
+      acc.at([s * (hw + .035), .67, .28]).box(.03, .52, .048, CR); acc.reset();
+      // 4 nuqtali Chiron LED faralari
+      for (let d = 0; d < 4; d++) {
+        lf.at([s * (.42 + d * .115), .56, fz - .02 - d * .025]).box(.075, .042, .06, [.82, .95, 1]); lf.reset();
+      }
+    }
+  }
+
+  // FERRARI maxsus dizayni: qora tom, yon havo yutgichlar, sariq Scuderia nishoni, shaffof V12 dvigatel bo'lmasi va 4 dumaloq orqa fara
+  if (type === "ferrari") {
+    // Qora glans tom + shaffof orqa oynali qizil V12 dvigatel bloki
+    trim.at([0, cTop - .015, cZm]).box(C[2][3] * 1.54, .055, cLen * .88, [.05, .055, .07]); trim.reset();
+    acc.at([0, .86, -1.25]).box(.72, .08, .92, [.78, .06, .08]); acc.reset(); // qizil V12 dvigatel qopqog'i
+    for (const s of [-.22, .22]) { acc.at([s, .91, -1.25]).box(.14, .035, .80, CR); acc.reset(); }
+    glass.at([0, .93, -1.25]).box(.88, .03, 1.04, [.08, .10, .16]); glass.reset(); // dvigatel oynasi
+    // Old sariq Ferrari emblema + pastki agressiv splitter
+    acc.at([0, .54, fz + .03]).box(.08, .10, .02, [1, .84, .05]); acc.reset();
+    for (const s of [-1, 1]) {
+      // Sariq yon Scuderia qalqoni
+      acc.at([s * (hw + .022), .68, .92]).box(.02, .11, .09, [1, .84, .05]); acc.reset();
+      // Yon katta aerodinamik havo kirishi (scoop)
+      trim.at([s * (hw + .018), .62, -.72]).box(.055, .30, .74, [.03, .03, .04]); trim.reset();
+      // Dumaloq qo'shaloq orqa Ferrari LED faralari
+      for (const ox of [.54, .76]) {
+        lr.at([s * ox, rH + .12, rz + .02], [Math.PI / 2, 0, 0]).cyl(.085, .085, .06, 12, [1, .06, .06]); lr.reset();
+      }
+    }
+  }
+
+  // Yon yubkalar, eshik tutqichlari, xrom oyna hoshiyasi, ko'zgular va zamonaviy LED faralar
   for (const s of [-1, 1]) {
-    trim.at([s * (hw + .02), .52, 0]).box(.05, .08, (fz - rz) * .95, [.03, .03, .04]); trim.reset();
-    trim.at([s * (sp.cabW / 2 + .08), sp.cab[0][1] + .12, sp.cab[1][0] + .2]).box(.18, .1, .12, [.05, .05, .06]); trim.reset();
-    lf.at([s * (hw - .26), sp.body[5][1] - .04, fz + .015]).box(.46, .12, .05, sp.hl); lf.reset();
-    lr.at([s * (hw - .32), sp.body[1][1] - .13, rz - .015]).box(.5, .11, .05, [1, .05, .05]); lr.reset();
+    // Yon aerodinamik yubka
+    trim.at([s * (hw + .015), .35, 0]).box(.07, .09, (fz - rz) * .72, CB); trim.reset();
+    // G'ildirak arkasi (wheel arch) qora hoshiyasi
+    for (const wz of sp.wz) {
+      trim.at([s * (hw + .01), sp.wr + .08, wz], [0, 0, Math.PI / 2]).cyl(sp.wr + .09, sp.wr + .09, .14, 16, [.03, .03, .04]); trim.reset();
+    }
+    // Eshik tutqichlari (old va orqa)
+    acc.at([s * (hw + .025), B[4][1] + .16, .18]).box(.04, .032, .18, CR); acc.reset();
+    if (type !== "sport") { acc.at([s * (hw + .025), B[4][1] + .16, -.65]).box(.04, .032, .17, CR); acc.reset(); }
+    // Zamonaviy yon ko'zgu (oyoqcha + korpus)
+    trim.at([s * (C[3][3] + .08), C[3][1] - .06, .62]).box(.14, .035, .07, DK); trim.reset();
+    paint.at([s * (C[3][3] + .16), C[3][1] - .02, .60]).box(.18, .095, .13, W3); paint.reset();
+
+    // Zamonaviy LED DRL old faralar (o'tkir qoshli chiroq)
+    const hlY = fH + .08, hlX = s * (hw - .28);
+    lf.at([hlX, hlY, fz - .05], [0, s * .14, 0]).box(.44, .065, .12, sp.hl); lf.reset();
+    lf.at([s * (hw - .44), hlY - .04, fz - .02], [0, 0, s * .35]).box(.16, .032, .08, [.85, .96, 1]); lf.reset();
+    // Pastki tumanga qarshi LED
+    lf.at([s * (hw - .24), .42, fz - .02]).box(.18, .035, .06, [.8, .92, 1]); lf.reset();
+
+    // Zamonaviy orqa LED faralar
+    const tlY = rH + .12;
+    lr.at([s * (hw - .28), tlY, rz + .04], [0, -s * .1, 0]).box(.48, .075, .10, [1, .06, .08]); lr.reset();
   }
-  lr.at([0, sp.body[1][1] - .13, rz - .015]).box(hw * 2 - .72, .05, .05, [1, .05, .05]); lr.reset();
-  if (sp.spoiler === 1) { for (const s of [-1, 1]) paint.at([s * (hw - .3), sp.body[1][1] + .2, rz + .1]).box(.06, .4, .16, white); paint.at([0, sp.body[1][1] + .42, rz + .1]).box(hw * 2, .05, .5, white); paint.reset(); }
-  if (sp.roof) paint.reset();
+  // To'liq kenglikdagi orqa OLED yorug'lik chizig'i (modern lightbar)
+  lr.at([0, rH + .12, rz + .02]).box(hw * 2 - .56, .038, .07, [1, .05, .07]); lr.reset();
+
+  // Sport GT qanoti (carbon spoiler) / SUV orqa tom spoyleri
+  if (sp.spoiler === 1) {
+    for (const s of [-1, 1]) { trim.at([s * .52, rH + .28, rz + .24], [.18, 0, 0]).box(.055, .30, .18, CB); trim.reset(); }
+    trim.at([0, rH + .44, rz + .20], [-.06, 0, 0]).box(hw * 2.02, .048, .36, CB); trim.reset();
+    for (const s of [-1, 1]) { trim.at([s * hw * 1.01, rH + .44, rz + .20]).box(.035, .16, .40, CB); trim.reset(); }
+  } else if (sp.spoiler === 2) {
+    trim.at([0, cTop + .01, C[0][0] + .16], [.15, 0, 0]).box(C[1][3] * 1.85, .05, .28, CB); trim.reset();
+  }
+
+  // Politsiya zamonaviy interceptor bezagi + old himoya bamperi (push-bar)
   if (sp.police) {
-    for (const s of [-1, 1]) trim.at([s * (hw + .012), .8, 0]).box(.03, .22, (fz - rz) * .62, [.04, .06, .14]);
-    trim.reset(); trim.at([0, cabTop + .1, cx0]).box(1.0, .1, .3, [.1, .1, .12]); trim.reset();
+    for (const s of [-1, 1]) {
+      trim.at([s * (hw + .02), B[4][1] + .02, -.05]).box(.03, .42, 1.85, [.04, .06, .13]); trim.reset();
+      trim.at([s * .44, .56, fz + .12]).box(.07, .40, .09, [.05, .05, .06]); trim.reset();
+    }
+    trim.at([0, .68, fz + .14]).box(.96, .06, .07, [.05, .05, .06]); trim.reset();
+    trim.at([0, .48, fz + .14]).box(.96, .06, .07, [.05, .05, .06]); trim.reset();
+    trim.at([0, cTop + .05, cZm]).box(1.12, .05, .28, [.07, .07, .09]); trim.reset();
   }
-  for (const s of [-1, 1]) for (const z of sp.wz) {
-    wheel.at([s * (hw + .06), sp.wr, z], [0, 0, Math.PI / 2]).cyl(sp.wr, sp.wr, .28, 14, [.05, .05, .06]); wheel.reset();
-    wheel.at([s * (hw + .06 + s * .005), sp.wr, z], [0, 0, Math.PI / 2]).cyl(sp.wr * .64, sp.wr * .64, .295, 14, [.78, .8, .86]); wheel.reset();
-    for (let k = 0; k < 5; k++) { wheel.at([s * (hw + .06 + s * .01), sp.wr, z], [0, 0, 0]); const a = k / 5 * 6.2832; wheel.at([s * (hw + .06 + s * .01), sp.wr + Math.cos(a) * .12, z + Math.sin(a) * .12], [a, 0, 0]).box(.30, .22, .045, [.12, .12, .14]); wheel.reset(); }
-  }
-  M.wheelGB = wheel; // asosiy g'ildirak (har bir g'ildirakka alohida bo'ladi)
-  beam.quad([-.8, .1, fz], [.8, .1, fz], [5.8, .1, fz + 15], [-5.8, .1, fz + 15], [0, 1, 0], [[.55, .5, .35], [.55, .5, .35], [0, 0, 0], [0, 0, 0]]);
-  shadow.at([0, .04, 0]).plane(hw * 2 + .9, (fz - rz) + .9, white);
-  M.paint = G3.mesh(paint, { col: sp.col, refl: .62, shin: 70 });
-  M.glass = G3.mesh(glass, { col: [.05, .08, .16], refl: .95, shin: 140 });
-  M.trim = G3.mesh(trim, { col: [1, 1, 1], refl: .1 });
-  M.lf = G3.mesh(lf, { col: [1, 1, 1], emis: 1.6, unlit: true }); M.lr = G3.mesh(lr, { col: [1, 1, 1], emis: .9, unlit: true });
+
+  // Davlat raqami (old va orqa)
+  if (!UZ_PLATE_TEX) UZ_PLATE_TEX = G3.tex(mkUzPlate());
+  plate.quad([-.28, .44, rz - .025], [.28, .44, rz - .025], [.28, .56, rz - .025], [-.28, .56, rz - .025], [0, 0, -1], W3, [1, 0, 0, 0, 0, 1, 1, 1]);
+  plate.quad([.26, .40, fz + .035], [-.26, .40, fz + .035], [-.26, .50, fz + .035], [.26, .50, fz + .035], [0, 0, 1], W3, [1, 0, 0, 0, 0, 1, 1, 1]);
+
+  beam.quad([-.85, .1, fz], [.85, .1, fz], [6.2, .1, fz + 16], [-6.2, .1, fz + 16], [0, 1, 0], [[.62, .68, .78], [.62, .68, .78], [0, 0, 0], [0, 0, 0]]);
+  shadow.at([0, .04, 0]).plane(hw * 2 + .95, (fz - rz) + .95, W3);
+
+  M.paint = G3.mesh(paint, { col: sp.col, refl: .78, shin: 110 });
+  M.glass = G3.mesh(glass, { col: [.06, .10, .18], refl: 1.0, shin: 180 });
+  M.trim = G3.mesh(trim, { col: [1, 1, 1], refl: .18, shin: 35 });
+  M.acc = G3.mesh(acc, { col: [1, 1, 1], refl: .9, shin: 140 });
+  M.plate = G3.mesh(plate, { tex: UZ_PLATE_TEX, refl: .15, shin: 30 });
+  M.lf = G3.mesh(lf, { col: [1, 1, 1], emis: 1.8, unlit: true });
+  M.lr = G3.mesh(lr, { col: [1, 1, 1], emis: 1.0, unlit: true });
   M.beam = G3.mesh(beam, { col: [1, 1, 1], alpha: .55, add: true });
-  M.shadow = G3.mesh(shadow, { col: [0, 0, 0], alpha: .55, blend: true, tex: GLOW });
-  // g'ildirak: markazda (x o'qi bo'ylab)
-  const w1 = new GB();
-  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(sp.wr, sp.wr, .28, 14, [.05, .05, .06]); w1.reset();
-  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(sp.wr * .64, sp.wr * .64, .3, 14, [.8, .82, .88]); w1.reset();
-  for (let k = 0; k < 5; k++) { const a = k / 5 * 6.2832; w1.at([0, Math.cos(a) * .13, Math.sin(a) * .13], [a, 0, 0]).box(.32, .24, .05, [.14, .14, .17]); w1.reset(); }
-  M.wheel = G3.mesh(w1, { col: [1, 1, 1], refl: .25, shin: 30 });
+  M.shadow = G3.mesh(shadow, { col: [0, 0, 0], alpha: .58, blend: true, tex: GLOW });
+
+  // Zamonaviy ko'p-spitsali quyma diska + tormoz supporti (brake caliper)
+  const w1 = new GB(), R = sp.wr, tw = (type === "sport" || type === "bugatti" || type === "ferrari") ? .33 : .29;
+  const rimCol = type === "bugatti" ? [.92, .94, .98] : type === "ferrari" ? [.90, .86, .74] : type === "sport" ? [.88, .9, .95] : type === "muscle" ? [.55, .58, .64] : [.82, .85, .9];
+  const calCol = type === "ferrari" ? [1, .84, .05] : type === "bugatti" ? [.1, .52, 1] : type === "sport" ? [.95, .1, .12] : type === "muscle" ? [.95, .72, .1] : [.75, .12, .14];
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R, R, tw, 20, [.045, .045, .055]); w1.reset();
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .72, R * .72, tw + .018, 20, rimCol); w1.reset();
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .60, R * .60, tw + .028, 20, [.07, .075, .095]); w1.reset();
+  for (let k = 0; k < 6; k++) {
+    const a = k / 6 * 6.2832;
+    w1.at([0, Math.cos(a) * R * .34, Math.sin(a) * R * .34], [0, a, 0]).box(tw + .04, R * .54, .055, rimCol); w1.reset();
+  }
+  w1.at([0, 0, 0], [0, 0, Math.PI / 2]).cyl(R * .14, R * .14, tw + .05, 12, [.15, .16, .2]); w1.reset();
+  w1.at([0, R * .42, R * .30], [0, 0, 0]).box(tw + .012, R * .22, R * .16, calCol); w1.reset();
+  M.wheel = G3.mesh(w1, { col: [1, 1, 1], refl: .45, shin: 85 });
+  M.cTop = cTop; M.cZm = cZm; M.rz = rz;
   return (carCache[type] = M);
 }
 const POLICE_RED = [1, .1, .1], POLICE_BLUE = [.15, .3, 1];
@@ -1322,87 +2045,251 @@ function makeCar(type, col) {
   const paint = body.add(new N3(G3.inst(M.paint, { col: pcol })));
   body.add(new N3(M.glass)); body.add(new N3(M.trim)); if (M.acc) body.add(new N3(M.acc)); if (M.plate) body.add(new N3(M.plate));
   const lf = body.add(new N3(G3.inst(M.lf))), lr = body.add(new N3(G3.inst(M.lr)));
-  if (sp.roof) { const g = new GB(); const t = sp.cab, cl = t[2][0] - t[1][0]; g.at([0, t[1][1] + .01, (t[1][0] + t[2][0]) / 2]).box(sp.cabW - .04, .075, cl + .12, [1, 1, 1]); body.add(new N3(G3.mesh(g, { col: sp.roof, refl: .5, shin: 60 }))); }
-  if (sp.stripe) { const g = new GB(); for (const s of [-.14, .14]) g.at([s, sp.body[3][1] + .008, 0.1]).box(.2, .01, sp.body[5][0] * 1.8, [1, 1, 1]); body.add(new N3(G3.mesh(g, { col: sp.stripe, refl: .4, shin: 40 }))); }
+  if (sp.stripe && !sp.hyper) { const g = new GB(); for (const s of [-.14, .14]) g.at([s, .98, 1.35]).box(.16, .015, 1.45, [1, 1, 1]); body.add(new N3(G3.mesh(g, { col: sp.stripe, refl: .5, shin: 60 }))); }
   let bars = null;
   if (sp.police) {
-    const g1 = new GB(), g2 = new GB(), t = sp.cab, y = t[1][1] + .19, z = (t[1][0] + t[2][0]) / 2;
-    g1.at([-.28, y, z]).box(.42, .12, .26, [1, 1, 1]); g2.at([.28, y, z]).box(.42, .12, .26, [1, 1, 1]);
-    bars = [body.add(new N3(G3.mesh(g1, { col: POLICE_RED, emis: 2, unlit: true }))), body.add(new N3(G3.mesh(g2, { col: POLICE_BLUE, emis: 2, unlit: true })))];
-    const g3 = new GB(); g3.at([0, .85, 0]).box(sp.hw * 2 + .014, .06, 1.4, [.05, .06, .18]);
+    const g1 = new GB(), g2 = new GB(), y = (M.cTop || 1.44) + .11, z = M.cZm || -.1;
+    g1.at([-.30, y, z]).box(.48, .10, .22, [1, 1, 1]); g2.at([.30, y, z]).box(.48, .10, .22, [1, 1, 1]);
+    bars = [body.add(new N3(G3.mesh(g1, { col: POLICE_RED, emis: 2.2, unlit: true }))), body.add(new N3(G3.mesh(g2, { col: POLICE_BLUE, emis: 2.2, unlit: true })))];
   }
-  const beam = body.add(new N3(G3.inst(M.beam))); beam.vis = true;
+  const beam = body.add(new N3(G3.inst(M.beam))); beam.vis = st.timeMode !== 2;
   const shadow = root.add(new N3(M.shadow));
   const wheels = [];
   for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) {
-    const piv = body.add(new N3()); piv.p = [sx * (sp.hw + .06), sp.wr, sp.wz[k]];
+    const piv = body.add(new N3()); piv.p = [sx * (sp.hw + .04), sp.wr, sp.wz[k]];
     const spin = piv.add(new N3(M.wheel)); if (sx > 0) spin.s = [-1, 1, 1];
     wheels.push({ piv, spin, front: k === 0 });
   }
   // nitro alanga
   const fg = new GB(); fg.at([0, 0, -.9], [Math.PI / 2, 0, 0]).cyl(0, .22, 1.8, 8, [1, 1, 1]);
-  const flame = []; for (const sx of [-.45, .45]) { const f = body.add(new N3(G3.mesh(fg, { col: [.4, .7, 1], emis: 2, unlit: true, alpha: .9, add: true }))); f.p = [sx, .5, sp.body[0][0] - .1]; f.vis = false; flame.push(f); }
+  const flame = []; for (const sx of [-.52, .52]) { const f = body.add(new N3(G3.mesh(fg, { col: [.4, .7, 1], emis: 2, unlit: true, alpha: .9, add: true }))); f.p = [sx, .38, (M.rz || sp.body[0][0]) - .1]; f.vis = false; flame.push(f); }
   let glowN = null, rayN = null; if (M.glow) { glowN = root.add(new N3(G3.inst(M.glow, { col: [0, .85, 1] }))); rayN = root.add(new N3(G3.inst(M.ray))); rayN.vis = false; }
   root.cullR = 7;
   return { glow: glowN, ray: rayN, type, sp, node: root, body, paint, lf, lr, wheels, flame, bars, shadow, beam, x: 0, z: 0, h: 0, vx: 0, vz: 0, steer: 0, steerIn: 0, spin: 0, roll: 0, pitch: 0, af: 0, lastVF: 0, ai: null, inp: { steer: 0, gas: 0, brake: 0, hand: 0, nos: 0 }, drift: 0, hit: 0, nosAmt: 1, driver: false, pcol };
 }
 
-/* ---------- Odam ---------- */
-const SKIN = [1, .78, .62];
+/* ---------- Odam (mukammal 3D anatomiya, zamonaviy kiyim va jonli animatsiya) ---------- */
+const SKIN = [.96, .76, .60];
+const PED_SKINS = [[.96, .78, .64], [.90, .70, .54], [.82, .60, .44], [.98, .82, .70], [.72, .50, .36]];
 function makeHuman(o) {
   const root = new N3(), hero = !!o.hero;
-  const shirt = o.shirt || [.6, .2, .2], pants = o.pants || [.1, .1, .14];
-  const torsoG = new GB(); torsoG.box(.48, .56, .27, hero ? [1, 1, 1] : shirt, hero ? 3 : 1, hero ? 2 : 1);
-  const torso = root.add(new N3(G3.mesh(torsoG, { tex: hero ? STRIPE : null, refl: 0 }))); torso.p = [0, 1.14, 0];
-  const hg = new GB(); const hr = .21;
-  hg.sphere(hr, 16, 12, SKIN, { fn: (x, y, z, u, v) => (hero ? (y > hr * .28 || z < -hr * .25) : (y > hr * .35 || z < -hr * .2)) ? (o.hair || [.05, .04, .05]) : SKIN });
-  hg.at([0, -.19, 0]).cyl(.06, .07, .12, 8, SKIN); hg.reset();
+  const skin = o.skin || (hero ? SKIN : PED_SKINS[ri(0, PED_SKINS.length - 1)]);
+  const shirt = o.shirt || [.18, .22, .32], pants = o.pants || [.11, .14, .22];
+  const hairCol = o.hair || [.07, .05, .04];
+  const shoeCol = hero ? [.94, .95, .97] : [.15, .16, .19];
+  const shoeAcc = hero ? [.14, .58, .98] : [.78, .80, .84];
+
+  // Anatomik silliq tana (ko'krak, bel, yelka, kapyushonli kurtka, zamok va orqa ryukzak)
+  const torso = root.add(new N3()); torso.p = [0, 1.13, 0];
+  const tG = new GB();
+  const yLoft = (g, prof, colFn, Nseg) => {
+    const N = Nseg || 16, K = prof.length, V = [];
+    for (let i = 0; i < K; i++) {
+      const [y, rx, rz] = prof[i], ring = [];
+      for (let j = 0; j < N; j++) { const a = j / N * 6.2832; ring.push([Math.cos(a) * rx, y, Math.sin(a) * rz]); }
+      V.push(ring);
+    }
+    for (let i = 0; i < K - 1; i++) for (let j = 0; j < N; j++) {
+      const j2 = (j + 1) % N, q = [[i, j], [i, j2], [i + 1, j2], [i + 1, j]];
+      for (const k of [0, 1, 2, 0, 2, 3]) {
+        const P = V[q[k][0]][q[k][1]], nl = Math.hypot(P[0], P[2]) || 1;
+        const cl = colFn ? colFn(P[0], P[1], P[2]) : [1, 1, 1];
+        g.v(P[0], P[1], P[2], P[0] / nl, 0, P[2] / nl, cl, 0, 0);
+      }
+    }
+  };
+
   if (hero) {
-    hg.sphere(.228, 16, 8, [.14, .14, .3], { th0: 0, thl: 1.45 });
-    hg.at([0, .02, -.2], [-.2, 0, 0]).box(.26, .02, .17, [.12, .12, .26]); hg.reset();
-    hg.sphere(.218, 12, 4, [.05, .04, .05], { ph0: -1.25, phl: 2.5, th0: 1.3, thl: .42 });
-    for (let i = 0; i <= 10; i++) { const a = -1.75 + i * .35, R = .245; hg.at([Math.sin(a) * R, Math.cos(a) * R * .96 + .01, 0], [0, 0, -a]).box(.07, .022, .05, [.16, .17, .2]); hg.reset(); }
-    for (const s of [-1, 1]) { hg.at([s * .222, -.045, 0], [0, 0, Math.PI / 2]).cyl(.082, .082, .06, 12, [.13, .14, .16]); hg.reset(); hg.at([s * .19, -.045, 0], [0, 0, Math.PI / 2]).cyl(.07, .07, .05, 12, [.07, .07, .09]); hg.reset(); }
+    const jCol = [.07, .08, .12], jHi = [.12, .14, .20], tee = [.95, .96, .98], gold = [.96, .78, .22], neon = [.18, .94, .58];
+    // V-shakl atletik bomber kurtka + ochiq oq futbolka + kumush zamok
+    yLoft(tG, [[-.25, .172, .126], [-.14, .182, .132], [.04, .225, .152], [.19, .248, .146], [.26, .170, .116]], (x, y, z) => {
+      if (z > .09 && Math.abs(x) < .074) return tee;
+      if (z > .09 && Math.abs(x) < .088) return [.80, .83, .88];
+      return y > .12 ? jHi : jCol;
+    }, 20);
+    // Ko'krakda oltin zanjir (GTA uslubida)
+    for (let i = -4; i <= 4; i++) {
+      const a = i * .16;
+      tG.at([Math.sin(a) * .068, .195 - Math.cos(a) * .072, .142 + Math.cos(a) * .014]).sphere(.011, 6, 6, gold); tG.reset();
+    }
+    // Baland bomber yoqa + bo'yinga osilgan zamonaviy quloqchin
+    tG.at([0, .268, -.01]).cyl(.128, .150, .082, 16, jHi); tG.reset();
+    tG.at([0, .235, -.12], [.45, 0, 0]).sphere(.118, 12, 8, [.10, .12, .18]); tG.reset();
+    for (const s of [-1, 1]) {
+      tG.at([s * .115, .255, .075], [0, 0, s * .35]).cyl(.044, .044, .034, 12, [.14, .15, .19]); tG.reset();
+      tG.at([s * .128, .255, .075], [0, 0, s * .35]).cyl(.026, .026, .016, 10, neon); tG.reset();
+      tG.at([s * .232, .205, 0]).sphere(.098, 14, 10, jHi); tG.reset(); // keng atletik yelka
+      tG.at([s * .115, .06, .02]).box(.038, .37, .28, [.05, .06, .08]); tG.reset(); // ryukzak tasmalari
+      tG.at([s * .115, .04, .162]).box(.044, .032, .014, gold); tG.reset(); // oltin qisqichlar
+    }
+    // Orqadagi techwear ryukzak (3-shaxs kameradan juda chiroyli ko'rinadi)
+    tG.at([0, .03, -.182]).box(.27, .35, .12, [.07, .08, .11]); tG.reset();
+    tG.at([0, -.045, -.248]).box(.22, .16, .045, [.11, .13, .18]); tG.reset();
+    tG.at([0, .14, -.244]).box(.16, .04, .02, [.18, .20, .26]); tG.reset();
+    // Yonuvchi neon chiziqlar (alohida emissive mesh — shom/tunda chiroyli yonadi)
+    const nG = new GB();
+    nG.at([0, .075, -.246]).box(.20, .018, .016, neon); nG.reset();
+    nG.at([0, -.12, -.272]).box(.14, .014, .012, neon); nG.reset();
+    torso.add(new N3(G3.mesh(nG, { emis: 1.45, unlit: true })));
+    // Pastki rezinka, charm kamar va oltin to'qa
+    tG.at([0, -.23, 0]).cyl(.178, .170, .068, 16, [.05, .05, .06]); tG.reset();
+    tG.at([0, -.23, .138]).box(.068, .052, .022, gold); tG.reset();
+    tG.at([0, -.30, 0]).cyl(.182, .168, .135, 16, pants); tG.reset();
+  } else {
+    yLoft(tG, [[-.24, .162, .118], [-.10, .175, .126], [.06, .205, .140], [.19, .225, .135], [.25, .15, .105]], (x, y) => {
+      const sh = .88 + .12 * (y + .25) / .5;
+      return [shirt[0] * sh, shirt[1] * sh, shirt[2] * sh];
+    }, 14);
+    for (const s of [-1, 1]) { tG.at([s * .205, .20, 0]).sphere(.086, 10, 8, shirt); tG.reset(); }
+    tG.at([0, .25, 0]).cyl(.105, .125, .07, 12, shirt); tG.reset();
+    tG.at([0, -.23, 0]).cyl(.170, .162, .06, 14, [.08, .07, .07]); tG.reset();
+    tG.at([0, -.30, 0]).cyl(.172, .158, .13, 14, pants); tG.reset();
   }
-  const head = root.add(new N3(G3.mesh(hg, { refl: 0 }))); head.p = [0, 1.5, 0]; let face = null, faceTex = null, fc = null;
+  torso.add(new N3(G3.mesh(tG, { refl: .08, shin: 24 })));
+
+  // Realistik bosh: bo'yin, jag', burun, quloqlar, hajmli soch, qahramon kepkasi va quloqchini
+  const hg = new GB(), hr = .164;
+  hg.at([0, -.165, 0]).cyl(.056, .066, .14, 12, skin); hg.reset();
+  hg.sphere(hr, 20, 14, skin, { fn: (x, y, z) => (hero ? (y > hr * .25 || z < -hr * .28) : (y > hr * .26 || z < -hr * .20)) ? hairCol : skin });
+  hg.at([0, -.058, .022]).sphere(hr * .75, 14, 10, skin); hg.reset(); // jag'
+  hg.at([0, -.01, hr * .96], [.18, 0, 0]).box(.026, .048, .032, [skin[0] * .94, skin[1] * .92, skin[2] * .90]); hg.reset(); // burun
+  for (const s of [-1, 1]) { hg.at([s * hr * .95, -.005, -.01]).sphere(.032, 8, 6, skin); hg.reset(); } // quloqlar
   if (hero) {
-    const fg = new GB(); fg.sphere(.213, 14, 10, [1, 1, 1], { ph0: -.5, phl: 1, th0: 1.5, thl: 1 });
+    // Zamonaviy hajmli 3D soch turmagi (fade + pompadour) + qoraytirilgan GTA quyosh ko'zoynagi
+    hg.at([0, .062, -.018]).sphere(.174, 18, 10, [.09, .06, .04], { th0: 0, thl: 1.38 }); hg.reset();
+    hg.at([0, .148, .042], [-.22, 0, 0]).box(.19, .072, .165, [.11, .075, .05]); hg.reset();
+    hg.at([0, .168, .012], [-.10, 0, 0]).sphere(.118, 12, 8, [.10, .07, .045]); hg.reset();
+    hg.at([0, .035, -.075]).sphere(.156, 14, 8, [.08, .055, .038]); hg.reset();
+    // Qoraytirilgan aviator ko'zoynak + oltin ramka
+    hg.at([0, .030, hr * .98]).box(.044, .012, .014, [.96, .78, .22]); hg.reset(); // ko'zoynak ko'prigi
+    for (const s of [-1, 1]) {
+      hg.at([s * .062, .024, hr * .97]).box(.078, .046, .018, [.03, .04, .07]); hg.reset(); // qora linza
+      hg.at([s * .062, .048, hr * .975]).box(.082, .009, .016, [.96, .78, .22]); hg.reset(); // yuqori oltin chiziq
+      hg.at([s * .142, .032, .055], [0, s * .18, 0]).box(.012, .010, .155, [.96, .78, .22]); hg.reset(); // yon dastak
+    }
+  } else {
+    // Piyodalar uchun hajmli soch va yuz detallari
+    hg.at([0, .055, -.015]).sphere(hr * .96, 12, 8, hairCol, { th0: 0, thl: 1.35 }); hg.reset();
+    for (const s of [-1, 1]) {
+      hg.at([s * .054, .022, hr * .90]).sphere(.017, 6, 6, [.06, .05, .05]); hg.reset();
+      hg.at([s * .054, .052, hr * .88]).box(.042, .012, .015, hairCol); hg.reset();
+    }
+    hg.at([0, -.048, hr * .90]).box(.048, .012, .015, [.55, .28, .25]); hg.reset();
+  }
+  const head = root.add(new N3(G3.mesh(hg, { refl: .05, shin: 16 }))); head.p = [0, 1.60, 0];
+  let face = null, faceTex = null, fc = null;
+  if (hero) {
+    const fg = new GB(); fg.sphere(hr + .004, 16, 10, [1, 1, 1], { ph0: -.52, phl: 1.04, th0: 1.48, thl: 1.02 });
     fc = cvs(256, 256, g => drawFace(g, "happy")); faceTex = G3.tex(fc);
     face = head.add(new N3(G3.mesh(fg, { tex: faceTex, blend: true, unlit: true, emis: 1 })));
   }
-  head.p = [0, 1.63, 0];
+
+  // Bo'g'imli qo'llar: yelka -> tirsak -> bilak -> qo'l panjasi + bosh barmoq + smart-soat
   const mkArm = s => {
-    const a = root.add(new N3()); a.p = [s * .31, 1.38, 0];
-    const sg = new GB(); sg.at([0, -.17, 0]).box(.15, .36, .16, hero ? [1, 1, 1] : shirt, hero ? 1 : 1, hero ? 2 : 1); a.add(new N3(G3.mesh(sg, { tex: hero ? STRIPE : null })));
-    const fg = new GB(); fg.at([0, -.44, 0]).cyl(.055, .06, .26, 8, SKIN); fg.reset(); fg.at([0, -.6, 0]).sphere(.07, 8, 6, SKIN); a.add(new N3(G3.mesh(fg, {})));
+    const a = root.add(new N3()); a.p = [s * .278, 1.35, 0];
+    const uCol = hero ? [.08, .09, .14] : shirt;
+    const ug = new GB();
+    ug.at([0, -.15, 0]).cyl(.070, .056, .30, 12, uCol); ug.reset();
+    if (hero) { ug.at([s * .062, -.15, 0]).box(.016, .27, .026, [.18, .94, .58]); ug.reset(); } // yengdagi sport chiziq
+    ug.at([0, -.30, 0]).sphere(.055, 10, 8, uCol); ug.reset();
+    a.add(new N3(G3.mesh(ug, { refl: .06 })));
+    const el = a.add(new N3()); el.p = [0, -.30, 0];
+    const fg = new GB();
+    fg.at([0, -.12, 0]).cyl(.053, .041, .24, 12, hero ? [.07, .08, .12] : skin); fg.reset();
+    if (hero) {
+      fg.at([s * .048, -.11, 0]).box(.014, .21, .022, [.18, .94, .58]); fg.reset();
+      fg.at([0, -.235, 0]).cyl(.045, .043, .036, 12, [.05, .06, .08]); fg.reset(); // yeng manjeti
+      if (s < 0) { fg.at([0, -.255, .012]).box(.046, .038, .042, [.15, .17, .22]); fg.reset(); fg.at([0, -.255, .034]).box(.032, .026, .008, [.22, .92, .98]); fg.reset(); } // smart-soat
+    }
+    // Qo'l panjasi + bosh barmoq
+    fg.at([0, -.295, .01]).box(.052, .078, .068, skin); fg.reset();
+    fg.at([-s * .028, -.285, .035], [0, 0, s * .35]).box(.022, .042, .024, skin); fg.reset();
+    el.add(new N3(G3.mesh(fg, { refl: .04 })));
+    a.elbow = el;
     return a;
   };
+
+  // Bo'g'imli oyoqlar: anatomik son -> tizza -> boldir -> detallashgan zamonaviy krossovka
   const mkLeg = s => {
-    const l = root.add(new N3()); l.p = [s * .125, .86, 0];
-    const g = new GB(); g.at([0, -.42, 0]).box(.19, .86, .22, pants); g.reset(); g.at([0, -.8, .05]).box(.2, .12, .34, hero ? [.3, .33, .42] : [.2, .2, .22]); g.reset(); g.at([0, -.855, .05]).box(.205, .035, .35, [.92, .92, .94]);
-    l.add(new N3(G3.mesh(g, {}))); return l;
+    const l = root.add(new N3()); l.p = [s * .104, .83, 0];
+    const ug = new GB();
+    ug.at([0, -.21, 0]).cyl(.094, .074, .42, 12, pants); ug.reset();
+    if (hero) { ug.at([s * .088, -.22, .01]).box(.034, .14, .105, [.09, .10, .14]); ug.reset(); } // kargo shim yon cho'ntagi
+    ug.at([0, -.42, 0]).sphere(.072, 10, 8, pants); ug.reset();
+    l.add(new N3(G3.mesh(ug, { refl: .04 })));
+    const kn = l.add(new N3()); kn.p = [0, -.42, 0];
+    const lg = new GB();
+    lg.at([0, -.185, 0]).cyl(.070, .052, .37, 12, pants); lg.reset();
+    lg.at([0, -.355, 0]).cyl(.056, .054, .04, 10, [.92, .93, .95]); lg.reset(); // paypoq
+    // Zamonaviy sport krossovkasi (taglik, ustki qism, tumshuq, yon chiziq)
+    lg.at([0, -.382, .042]).box(.128, .078, .255, shoeCol); lg.reset();
+    lg.at([0, -.376, .155]).sphere(.056, 10, 8, shoeCol); lg.reset();
+    lg.at([0, -.378, .035]).box(.134, .028, .125, shoeAcc); lg.reset();
+    lg.at([0, -.348, .075], [-.35, 0, 0]).box(.078, .028, .09, [.96, .96, .98]); lg.reset(); // bog'ich/tilcha
+    lg.at([0, -.422, .048]).box(.138, .028, .295, [.96, .96, .98]); lg.reset(); // oq taglik
+    lg.at([0, -.435, .048]).box(.134, .012, .285, [.12, .13, .16]); lg.reset(); // rezina protektor
+    kn.add(new N3(G3.mesh(lg, { refl: .12, shin: 32 })));
+    l.knee = kn;
+    return l;
   };
+
   const h = { root, torso, head, face, faceTex, fc, armL: mkArm(-1), armR: mkArm(1), legL: mkLeg(-1), legR: mkLeg(1), emo: "happy", t: Math.random() * 6 };
-  const sg = new GB(); sg.at([0, .04, 0]).plane(.9, .9, [1, 1, 1]); h.sh = root.add(new N3(G3.mesh(sg, { col: [0, 0, 0], alpha: .5, blend: true, tex: GLOW })));
+  const sg = new GB(); sg.at([0, .04, 0]).plane(.86, .86, [1, 1, 1]); h.sh = root.add(new N3(G3.mesh(sg, { col: [0, 0, 0], alpha: .48, blend: true, tex: GLOW })));
   root.cullR = 3;
   h.setEmo = e => { if (h.emo === e || !fc) return; h.emo = e; drawFace(fc.getContext("2d"), e); G3.upd(faceTex, fc); };
   return h;
 }
-function poseHuman(h, t, speed, run, special) {
-  const w = run ? 11 : 7.5, amp = Math.min(1, speed / 3) * (run ? .95 : .62), s = Math.sin(t * w) * amp;
-  h.legL.r[1] = s; h.legR.r[1] = -s; h.armL.r = [0, -s * .9, 0]; h.armR.r = [0, s * .9, 0];
-  h.torso.p[1] = 1.14 + Math.abs(Math.sin(t * w)) * .03 * amp + (speed < .1 ? Math.sin(t * 2) * .005 : 0); h.head.p[1] = 1.63 + Math.abs(Math.sin(t * w)) * .03 * amp;
-  h.torso.r = [0, 0, 0]; h.head.r = [0, 0, 0];
-  if (special === "victory") { h.armL.r = [0, -2.7, -.55]; h.armR.r = [0, -2.7, .55]; h.armL.r[1] += Math.sin(t * 12) * .15; h.armR.r[1] -= Math.sin(t * 12) * .15; }
-  else if (special === "thinking") { h.armR.r = [0, -2.1, .15]; h.head.r = [0, .25, .08]; }
-  else if (special === "surprised") { h.armL.r = [0, -.7, -.7]; h.armR.r = [0, -.7, .7]; }
+function poseHuman(h, t, speed, run, special, airY) {
+  const inAir = (airY || 0) > .12;
+  const w = run ? 11.8 : 7.8, amp = Math.min(1, speed / 3.2) * (run ? .94 : .58);
+  const ph = t * w, s = Math.sin(ph) * amp, c = Math.cos(ph) * amp;
+  if (inAir) {
+    // Havoda sakrash pozasi (tizzalar bukilgan, qo'llar muvozanatda)
+    h.legL.r = [0, -.45, 0]; h.legR.r = [0, .35, 0];
+    if (h.legL.knee) h.legL.knee.r = [0, .95, 0];
+    if (h.legR.knee) h.legR.knee.r = [0, .75, 0];
+    h.armL.r = [0, -.75, -.38]; h.armR.r = [0, -.75, .38];
+    if (h.armL.elbow) h.armL.elbow.r = [0, -.65, 0];
+    if (h.armR.elbow) h.armR.elbow.r = [0, -.65, 0];
+    h.torso.p[1] = 1.13; h.head.p[1] = 1.60; h.armL.p[1] = 1.35; h.armR.p[1] = 1.35;
+    h.torso.r = [0, .14, 0]; h.head.r = [0, -.06, 0];
+  } else {
+    // Yurish/yugurish: tizza va tirsak bukilishi, yelka burilishi, sokin nafas olish
+    h.legL.r = [0, s, 0]; h.legR.r = [0, -s, 0];
+    if (h.legL.knee) h.legL.knee.r = [0, Math.max(0, -c) * (run ? 1.18 : .68) + (speed > .2 ? .08 : .03), 0];
+    if (h.legR.knee) h.legR.knee.r = [0, Math.max(0, c) * (run ? 1.18 : .68) + (speed > .2 ? .08 : .03), 0];
+    h.armL.r = [0, -s * .88, -.08]; h.armR.r = [0, s * .88, .08];
+    if (h.armL.elbow) h.armL.elbow.r = [0, -(run ? 1.02 : .28) - Math.max(0, s) * .45, 0];
+    if (h.armR.elbow) h.armR.elbow.r = [0, -(run ? 1.02 : .28) - Math.max(0, -s) * .45, 0];
+    const idleBreath = speed < .15 ? Math.sin(t * 2.3) * .009 : 0;
+    const bob = Math.abs(Math.sin(ph)) * .04 * amp + idleBreath;
+    h.torso.p[1] = 1.13 + bob;
+    h.head.p[1] = 1.60 + bob * 1.05;
+    h.armL.p[1] = 1.35 + bob; h.armR.p[1] = 1.35 + bob;
+    const lean = run && speed > 2 ? .18 : speed * .025;
+    h.torso.r = [s * .16, lean, speed < .15 ? Math.sin(t * 1.1) * .02 : -c * .03];
+    h.head.r = [speed < .15 ? Math.sin(t * .7) * .16 : -s * .09, 0, 0];
+  }
+  if (special === "victory") {
+    h.armL.r = [0, -2.55, -.45]; h.armR.r = [0, -2.55, .45];
+    h.armL.r[1] += Math.sin(t * 12) * .16; h.armR.r[1] -= Math.sin(t * 12) * .16;
+    if (h.armL.elbow) h.armL.elbow.r = [0, -.32, 0];
+    if (h.armR.elbow) h.armR.elbow.r = [0, -.32, 0];
+  } else if (special === "thinking") {
+    h.armR.r = [0, -1.65, .18]; if (h.armR.elbow) h.armR.elbow.r = [0, -1.1, 0];
+    h.head.r = [0, .22, .08];
+  } else if (special === "surprised") {
+    h.armL.r = [0, -.85, -.68]; h.armR.r = [0, -.85, .68];
+    if (h.armL.elbow) h.armL.elbow.r = [0, -.7, 0];
+    if (h.armR.elbow) h.armR.elbow.r = [0, -.7, 0];
+  }
 }
 
 /* ---------- Dunyo holati ---------- */
-let on = false, built = false, raf = 0, last = 0, paused = true, roots = [], sky = null, GLOW, STRIPE, SIGNS, GROUND;
+let on = false, built = false, raf = 0, last = 0, paused = true, roots = [], sky = null, skyTex = null, GLOW, STRIPE, SIGNS, GROUND, REPAIR;
 let cv, miniBase, miniCtx, spdCtx, faceImg;
-let cars = [], peds = [], pickups = [], parts = [], statics = [], grid = [], beacon = null, hero = null;
-const st = { cash: 0, wanted: 0, wantT: 0, mode: "foot", car: null, hx: 0, hz: 0, hh: 0, hy: 0, hvy: 0, hs: 0, camYaw: 0, camOff: 0, emo: "happy", emoT: 0, mission: null, bust: 0, t: 0, toast: "", toastT: 0, shake: 0, enterT: 0, rec: 0, over: 0, crimeCool: 0 };
+let cars = [], peds = [], pickups = [], repairs = [], ramps = [], parts = [], statics = [], grid = [], beacon = null, hero = null, cityLights = null;
+const st = { cash: 0, wanted: 0, wantT: 0, mode: "foot", car: null, hx: 0, hz: 0, hh: 0, hy: 0, hvy: 0, hs: 0, camYaw: 0, camOff: 0, camMode: 0, timeMode: 0, emo: "happy", emoT: 0, mission: null, bust: 0, t: 0, toast: "", toastT: 0, shake: 0, enterT: 0, rec: 0, over: 0, crimeCool: 0, combo: 0, comboT: 0, comboTxt: "", driftScore: 0, driftCashT: 0, maxSpd: 0, missionsDone: 0, sirenT: 0 };
 const inp = { jx: 0, jy: 0, steer: 0, gas: 0, brake: 0, hand: 0, nos: 0, run: 0, jump: 0, act: 0 };
 const keys = {}, btn = {};
 
@@ -1488,13 +2375,45 @@ function buildCity() {
   const W0 = mkWindows(0), W1 = mkWindows(1), tx0 = G3.tex(W0, { rep: true, mip: true }), tx1 = G3.tex(W1, { rep: true, mip: true });
   const mk = (gb, o) => { const n = new N3(G3.mesh(gb, o)); statics.push(n); return n; };
   mk(bG[0], { tex: tx0, win: 1.25, refl: .12, shin: 20 }); mk(bG[1], { tex: tx1, win: 1.25, refl: .05 });
-  mk(roofs, {}); mk(signs, { tex: SIGNS, unlit: true, emis: 1.35 }); mk(trees, { refl: 0 }); mk(grass, { refl: 0 }); mk(lamps, {}); mk(heads, { unlit: true, emis: 1.6 });
-  mk(pools, { tex: GLOW, add: true, alpha: .55 }); mk(halos, { tex: GLOW, add: true, alpha: .5 });
+  mk(roofs, {}); mk(signs, { tex: SIGNS, unlit: true, emis: 1.35 }); mk(trees, { refl: 0 }); mk(grass, { refl: 0 }); mk(lamps, {});
+  cityLights = {
+    heads: mk(heads, { unlit: true, emis: 1.6 }),
+    pools: mk(pools, { tex: GLOW, add: true, alpha: .55 }),
+    halos: mk(halos, { tex: GLOW, add: true, alpha: .5 })
+  };
   // yer
   const gg = new GB(), U = N + 1;
   gg.quad([-P / 2, 0, -P / 2], [N * P + P / 2, 0, -P / 2], [N * P + P / 2, 0, N * P + P / 2], [-P / 2, 0, N * P + P / 2], [0, 1, 0], [1, 1, 1], [0, 0, U, 0, U, U, 0, U]);
   mk(gg, { tex: GROUND, refl: .22, shin: 40 });
   const sea = new GB(); sea.at([cxw, -.4, cxw]).plane(4000, 4000, [.1, .09, .2]); mk(sea, { refl: .1 });
+  // 3D tramplinlar (stunt ramps) — yo'l chetiga va ochiq park maydoniga joylashtirilgan, asosiy yo'lni to'smaydi
+  ramps = [];
+  const off = HR - .6; // yo'l cheti (bordyur bo'ylab)
+  const rampDefs = [
+    [4 * P - off, 4 * P + 42, 0], [4 * P + off, 2 * P + 40, Math.PI],
+    [2 * P + 40, 4 * P - off, Math.PI / 2], [6 * P - 40, 4 * P + off, -Math.PI / 2],
+    [3 * P + off, 6 * P - 40, Math.PI], [5 * P - off, 1 * P + 40, 0],
+    [1 * P + 40, 2 * P + off, Math.PI / 2], [6 * P - off, 5 * P + 40, 0],
+    [3 * P + 26, 3 * P + 40, 0], [3 * P + 54, 3 * P + 40, Math.PI]
+  ];
+  const rGeo = new GB(), rGlow = new GB();
+  for (const [rx, rz, rh] of rampDefs) {
+    const rw = 2.1, rl = 9, rhg = 2.6, fx = Math.sin(rh), fz = Math.cos(rh), sx = Math.cos(rh), sz = -Math.sin(rh);
+    const pt = (u, y, v) => [rx + sx * u + fx * v, y, rz + sz * u + fz * v];
+    const bL = pt(-rw, .04, -rl / 2), bR = pt(rw, .04, -rl / 2), tL = pt(-rw, rhg, rl / 2), tR = pt(rw, rhg, rl / 2), fL = pt(-rw, .04, rl / 2), fR = pt(rw, .04, rl / 2);
+    rGeo.quad(bL, bR, tR, tL, [0, .9, -.4], [.22, .25, .36]);
+    rGeo.quad(tL, tR, fR, fL, [fx, 0, fz], [.14, .16, .24]);
+    const rc = [.18, .2, .3];
+    rGeo.tri(bL, tL, fL, [-sx, 0, -sz], rc, rc, rc);
+    rGeo.tri(bR, fR, tR, [sx, 0, sz], rc, rc, rc);
+    for (const s of [-1, 1]) {
+      const e0 = pt(s * (rw - .18), .08, -rl / 2), e1 = pt(s * (rw + .04), .08, -rl / 2), e2 = pt(s * (rw + .04), rhg + .06, rl / 2), e3 = pt(s * (rw - .18), rhg + .06, rl / 2);
+      rGlow.quad(e0, e1, e2, e3, [0, 1, 0], [1, .55, .1]);
+    }
+    ramps.push({ x: rx, z: rz, h: rh, fx, fz, sx, sz, rw, rl, rhg });
+  }
+  mk(rGeo, { shin: 30, refl: .15 });
+  mk(rGlow, { emis: 1.8 });
   // minixarita
   miniBase = cvs(Math.round((N * P + 40) * .45), Math.round((N * P + 40) * .45), (g, w) => {
     const s = .45; g.fillStyle = "#0a1022"; g.fillRect(0, 0, w, w);
@@ -1513,15 +2432,20 @@ function hitStatic(c, r) {
   for (let i = ix - 1; i <= ix + 1; i++) for (let j = iz - 1; j <= iz + 1; j++) {
     const l = grid[i * GD + j]; if (!l) continue;
     for (const o of l) {
-      if (o.r !== undefined) { const dx = c.x - o.x, dz = c.z - o.z, d = Math.hypot(dx, dz), m = r + o.r; if (d < m && d > 1e-4) { const p = m - d; c.x += dx / d * p; c.z += dz / d * p; if (p > dep) { dep = p; nx = dx / d; nz = dz / d; } } }
+      if (o.r !== undefined) { const dx = c.x - o.x, dz = c.z - o.z, d = Math.hypot(dx, dz), m = r + o.r; if (d < m && d > 1e-4) { const p = m - d; c.x += dx / d * p; c.z += dz / d * p; nx += dx / d * p; nz += dz / d * p; if (p > dep) dep = p; } }
       else { const qx = clamp(c.x, o.x0, o.x1), qz = clamp(c.z, o.z0, o.z1), dx = c.x - qx, dz = c.z - qz, d = Math.hypot(dx, dz);
         if (d < r) { let ax, az, p; if (d > 1e-4) { ax = dx / d; az = dz / d; p = r - d; } else { const l1 = c.x - o.x0, l2 = o.x1 - c.x, l3 = c.z - o.z0, l4 = o.z1 - c.z, m = Math.min(l1, l2, l3, l4); if (m === l1) { ax = -1; az = 0; } else if (m === l2) { ax = 1; az = 0; } else if (m === l3) { ax = 0; az = -1; } else { ax = 0; az = 1; } p = r + m; }
-          c.x += ax * p; c.z += az * p; if (p > dep) { dep = p; nx = ax; nz = az; } } }
+          c.x += ax * p; c.z += az * p; nx += ax * p; nz += az * p; if (p > dep) dep = p; } }
     }
   }
-  if (c.x < WMIN) { c.x = WMIN; nx = 1; nz = 0; dep = 1; } if (c.x > WMAX) { c.x = WMAX; nx = -1; nz = 0; dep = 1; }
-  if (c.z < WMIN) { c.z = WMIN; nx = 0; nz = 1; dep = 1; } if (c.z > WMAX) { c.z = WMAX; nx = 0; nz = -1; dep = 1; }
-  return dep > 0 ? [nx, nz] : null;
+  const bMin = WMIN + r, bMax = WMAX - r;
+  if (c.x < bMin) { const p = bMin - c.x; c.x = bMin; nx += p; if (p > dep) dep = p; }
+  if (c.x > bMax) { const p = c.x - bMax; c.x = bMax; nx -= p; if (p > dep) dep = p; }
+  if (c.z < bMin) { const p = bMin - c.z; c.z = bMin; nz += p; if (p > dep) dep = p; }
+  if (c.z > bMax) { const p = c.z - bMax; c.z = bMax; nz -= p; if (p > dep) dep = p; }
+  if (dep <= 0) return null;
+  const nl = Math.hypot(nx, nz) || 1;
+  return [nx / nl, nz / nl];
 }
 function blocked(x, z) {
   const ix = cellOf(x), iz = cellOf(z), l = grid[ix * GD + iz]; if (!l) return x < WMIN || x > WMAX || z < WMIN || z > WMAX;
@@ -1553,9 +2477,9 @@ function updParts(dt) {
 }
 
 /* ---------- Mashinalar ---------- */
-const ROADCOL = [[.2, .5, 1], [.9, .2, .25], [.95, .95, .9], [.3, .3, .35], [.9, .6, .1], [.1, .6, .5], [.6, .2, .7], [.15, .15, .2]];
+const ROADCOL = [[.94, .95, .97], [.09, .10, .13], [.46, .50, .54], [.09, .24, .54], [.74, .09, .13], [.08, .38, .26], [.74, .78, .82], [.76, .34, .12]];
 function spawnCar(type, x, z, h, kind, col) {
-  const c = makeCar(type, col); c.x = x; c.z = z; c.h = h; c.ai = kind ? { kind } : null; cars.push(c); roots.push(c.node); return c;
+  const c = makeCar(type, col); c.x = x; c.z = z; c.h = h; c.y = 0; c.vy = 0; c.airT = 0; c.maxHp = type === "amaklar" ? 160 : (type === "bugatti" ? 140 : (type === "ferrari" ? 130 : (type === "police" ? 130 : 100))); c.hp = c.maxHp; c.nearCool = 0; c.ai = kind ? { kind } : null; cars.push(c); roots.push(c.node); return c;
 }
 function laneSpawn(car, far) {
   for (let tries = 0; tries < 30; tries++) {
@@ -1609,50 +2533,132 @@ function policeInput(c, dt) {
   if (a.rev > 0) { a.rev -= dt; I.gas = 0; I.brake = 1; I.steer = -I.steer; if (vF > -2) I.brake = 1; }
   const f2 = (dx * fx + dz * fz); if (a.rev > 0 && vF < 1) { I.gas = 0; I.brake = 1; }
 }
+function addCombo(label, baseCash) {
+  st.combo = Math.min(8, st.combo + 1);
+  st.comboT = 4.2;
+  const rew = Math.round(baseCash * (1 + (st.combo - 1) * .35));
+  cashAdd(rew);
+  st.comboTxt = label + (st.combo > 1 ? " x" + st.combo : "") + " +$" + rew;
+  snd(660 + st.combo * 85, .12, "triangle", .09);
+}
 function stepCar(c, dt) {
   const sp = c.sp, I = c.inp, hf = Math.sin(c.h), cf = Math.cos(c.h);
   let vF = c.vx * hf + c.vz * cf, vR = c.vx * cf - c.vz * hf; const spd = Math.abs(vF);
-  const nosOn = I.nos && c.nosAmt > .02 && vF > 3; if (nosOn) c.nosAmt = Math.max(0, c.nosAmt - dt * .22); else c.nosAmt = Math.min(1, c.nosAmt + dt * .06);
-  const vmax = sp.vmax * (nosOn ? 1.38 : 1), acc = sp.acc * (nosOn ? 1.7 : 1);
+  const broken = c.hp <= 0;
+  const nosOn = !broken && I.nos && c.nosAmt > .02 && vF > 3; if (nosOn) c.nosAmt = Math.max(0, c.nosAmt - dt * .22); else c.nosAmt = Math.min(1, c.nosAmt + dt * .07);
+  const vmax = sp.vmax * (broken ? .32 : (nosOn ? 1.38 : 1)), acc = sp.acc * (broken ? .35 : (nosOn ? 1.7 : 1));
   c.steerIn += (I.steer - c.steerIn) * Math.min(1, dt * 8);
-  let om = c.steerIn * sp.turn * Math.min(1, spd / 4.5) / (1 + spd / sp.ref) * (vF >= -.3 ? 1 : -1);
-  if (I.hand && spd > 8) om *= 1.55;
+  const airCtrl = c.y > .25 ? .25 : 1;
+  let om = c.steerIn * sp.turn * Math.min(1, spd / 4.5) / (1 + spd / sp.ref) * (vF >= -.3 ? 1 : -1) * airCtrl;
+  if (I.hand && spd > 8 && c.y <= .25) om *= 1.55;
   c.h += om * dt;
-  if (I.gas > 0) { if (vF > -.5) vF += acc * I.gas * (1 - clamp(vF / vmax, 0, 1)) * dt; else vF += sp.brake * dt; }
-  if (I.brake > 0) { if (vF > .6) vF = Math.max(0, vF - sp.brake * I.brake * dt); else vF = Math.max(-vmax * .28, vF - acc * .5 * I.brake * dt); }
-  const dr = Math.min(Math.abs(vF), (2.2 + Math.abs(vF) * .02) * dt); vF -= Math.sign(vF) * dr;
-  if (I.hand) vF *= Math.exp(-.7 * dt);
+  if (c.y <= .25) {
+    if (I.gas > 0) { if (vF > -.5) vF += acc * I.gas * (1 - clamp(vF / vmax, 0, 1)) * dt; else vF += sp.brake * dt; }
+    if (I.brake > 0) { if (vF > .6) vF = Math.max(0, vF - sp.brake * I.brake * dt); else vF = Math.max(-vmax * .28, vF - acc * .5 * I.brake * dt); }
+    const dr = Math.min(Math.abs(vF), (2.2 + Math.abs(vF) * .02) * dt); vF -= Math.sign(vF) * dr;
+    if (I.hand) vF *= Math.exp(-.7 * dt);
+    const grip = I.hand ? 1.3 : (spd > 18 && Math.abs(c.steerIn) > .65 ? 4.6 : 8.5);
+    vR *= Math.exp(-grip * dt);
+  }
   const slide = Math.abs(vR);
-  const grip = I.hand ? 1.3 : (spd > 18 && Math.abs(c.steerIn) > .65 ? 4.6 : 8.5);
-  vR *= Math.exp(-grip * dt);
-  c.drift = (slide > 4.5 && spd > 8) ? 1 : 0;
+  c.drift = (c.y <= .25 && slide > 4.5 && spd > 8) ? 1 : 0;
   const nf = Math.sin(c.h), nc = Math.cos(c.h);
   c.af += ((vF - c.lastVF) / Math.max(dt, .001) - c.af) * Math.min(1, dt * 6); c.lastVF = vF;
   c.vx = nf * vF + nc * vR; c.vz = nc * vF - nf * vR;
   c.x += c.vx * dt; c.z += c.vz * dt;
   c.nos = nosOn;
-  // to'qnashuv: ikki doira
-  for (const k of [1, -1]) {
-    const cc = { x: c.x + nf * sp.cz * k, z: c.z + nc * sp.cz * k }, n = hitStatic(cc, sp.hw + .15);
-    if (n) { c.x = cc.x - nf * sp.cz * k; c.z = cc.z - nc * sp.cz * k; const vn = c.vx * n[0] + c.vz * n[1]; if (vn < 0) { c.vx -= 1.25 * vn * n[0]; c.vz -= 1.25 * vn * n[1]; c.vx *= .9; c.vz *= .9; if (-vn > 5) crash(c, -vn, cc.x - n[0] * 1, cc.z - n[1] * 1); } }
+  c.nearCool = Math.max(0, (c.nearCool || 0) - dt);
+  // 3D tramplin va parvoz fizikasi
+  let groundY = 0, onRamp = null;
+  for (const r of ramps) {
+    const dx = c.x - r.x, dz = c.z - r.z;
+    if (Math.abs(dx) > 8 || Math.abs(dz) > 8) continue;
+    const along = dx * r.fx + dz * r.fz, side = dx * r.sx + dz * r.sz;
+    if (Math.abs(side) < r.rw + .7 && along >= -r.rl / 2 && along <= r.rl / 2) {
+      const k = (along + r.rl / 2) / r.rl;
+      const ry = k * r.rhg;
+      if (ry > groundY) { groundY = ry; onRamp = r; }
+    }
   }
+  if (onRamp && c.y <= groundY + .35) {
+    const align = c.vx * onRamp.fx + c.vz * onRamp.fz;
+    c.y = groundY;
+    if (align > 7) {
+      const slopeVy = align * (onRamp.rhg / onRamp.rl) * 1.15;
+      if (slopeVy > c.vy) c.vy = slopeVy;
+    } else c.vy = Math.max(0, c.vy);
+  } else {
+    c.vy -= 22 * dt;
+    c.y += c.vy * dt;
+    if (c.y > .35) c.airT += dt;
+    if (c.y <= groundY) {
+      if (c.airT > .55 && c === st.car) {
+        const bonus = Math.round(60 + c.airT * 110);
+        addCombo("🚀 PARVOZ", bonus);
+        c.bn = Math.min(.32, .12 + c.airT * .12); c.bt = 0; st.shake = Math.max(st.shake, .38);
+        setEmo("victory", 1.8);
+        for (let i = 0; i < 12; i++) emit(1, c.x, .3, c.z, rnd(-6, 6), rnd(1, 5), rnd(-6, 6), rnd(.3, .6), 1.1, [1, .75, .25]);
+      }
+      c.y = groundY; c.vy = 0; c.airT = 0;
+    }
+  }
+  // to'qnashuv: ikki doira + silliq sirpanish (aylanib/qotib qolmasdan)
+  let hitN = null, maxImpact = 0, hitX = c.x, hitZ = c.z;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const k of [1, -1]) {
+      const cc = { x: c.x + nf * sp.cz * k, z: c.z + nc * sp.cz * k }, n = hitStatic(cc, sp.hw + .15);
+      if (n) {
+        c.x = cc.x - nf * sp.cz * k; c.z = cc.z - nc * sp.cz * k;
+        const vn = c.vx * n[0] + c.vz * n[1];
+        if (vn < 0) {
+          if (-vn > maxImpact) { maxImpact = -vn; hitN = n; hitX = cc.x - n[0]; hitZ = cc.z - n[1]; }
+          // Orqaga sakratmasdan faqat devor ichiga kirish tezligini to'xtatamiz (silliq sirpanish)
+          c.vx -= 1.03 * vn * n[0]; c.vz -= 1.03 * vn * n[1];
+          c.vx *= .84; c.vz *= .84;
+        }
+      }
+    }
+  }
+  const margin = sp.cz + sp.hw + .2;
+  c.x = clamp(c.x, WMIN + margin, WMAX - margin);
+  c.z = clamp(c.z, WMIN + margin, WMAX - margin);
+  if (hitN && maxImpact > 5) crash(c, maxImpact, hitX, hitZ);
 }
 function crash(c, s, x, z) {
   if (c.hit > 0) return; c.hit = .25;
+  const dmg = Math.max(0, (s - 6) * (c.hyper ? .7 : 1.35));
+  if (dmg > 0) {
+    const wasOk = c.hp > 0;
+    c.hp = Math.max(0, c.hp - dmg);
+    if (c === st.car && wasOk && c.hp <= 0) toast("🔧 Mashina shikastlandi! Ko'k + bonusni oling yoki mashina almashtiring", 3000);
+  }
   for (let i = 0; i < Math.min(12, s); i++) emit(1, x, rnd(.3, 1.2), z, rnd(-5, 5), rnd(1, 6), rnd(-5, 5), rnd(.3, .7), 1);
   if (c === st.car) { st.shake = Math.min(1, s / 18); if (s > 9) setEmo("surprised", 1.4); snd(75, .3, "sawtooth", Math.min(.3, s / 40)); titra && titra(s > 12 ? "heavy" : "light"); }
 }
 function carCollisions() {
   for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) {
-    const a = cars[i], b = cars[j]; if (Math.abs(a.x - b.x) > 6 || Math.abs(a.z - b.z) > 6) continue;
+    const a = cars[i], b = cars[j]; if (Math.abs(a.x - b.x) > 7 || Math.abs(a.z - b.z) > 7) continue;
+    if (Math.abs((a.y || 0) - (b.y || 0)) > 2.2) continue;
+    let collided = false;
     for (const ka of [1, -1]) for (const kb of [1, -1]) {
       const ax = a.x + Math.sin(a.h) * a.sp.cz * ka, az = a.z + Math.cos(a.h) * a.sp.cz * ka, bx = b.x + Math.sin(b.h) * b.sp.cz * kb, bz = b.z + Math.cos(b.h) * b.sp.cz * kb;
       const dx = ax - bx, dz = az - bz, d = Math.hypot(dx, dz), m = 2.1;
       if (d < m && d > 1e-3) {
+        collided = true;
         const nx = dx / d, nz = dz / d, p = (m - d) / 2; a.x += nx * p; a.z += nz * p; b.x -= nx * p; b.z -= nz * p;
         const rv = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
         if (rv < 0) { const j2 = -(1 + .35) * rv / 2; a.vx += nx * j2; a.vz += nz * j2; b.vx -= nx * j2; b.vz -= nz * j2;
           if (-rv > 4) { crash(a, -rv, (ax + bx) / 2, (az + bz) / 2); crash(b, -rv, (ax + bx) / 2, (az + bz) / 2); if (-rv > 9 && (a === st.car || b === st.car)) { const o = a === st.car ? b : a; if (!o.sp.police) crime(1); } } }
+      }
+    }
+    // Yaqin o'tish (Near-miss) kombo mukofoti
+    if (!collided && (a === st.car || b === st.car)) {
+      const p = a === st.car ? a : b, o = a === st.car ? b : a;
+      const pSpd = Math.hypot(p.vx, p.vz), dist = Math.hypot(p.x - o.x, p.z - o.z);
+      if (pSpd > 22 && dist < 4.2 && o.nearCool <= 0) {
+        o.nearCool = 3.5;
+        addCombo("⚡ YAQIN O'TISH", 25);
+        p.nosAmt = Math.min(1, p.nosAmt + .08);
       }
     }
   }
@@ -1660,31 +2666,100 @@ function carCollisions() {
 function updCarVisual(c, dt) {
   const n = c.node, sp = c.sp, vF = c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h), vR = c.vx * Math.cos(c.h) - c.vz * Math.sin(c.h);
   if (c.dropY > 0) { c.dropV += 55 * dt; c.dropY -= c.dropV * dt; if (c.dropY <= 0) { c.dropY = 0; amLand(c); } }
-  n.p = [c.x, c.dropY || 0, c.z]; n.r = [c.h, 0, 0]; c.shadow.p[1] = -(c.dropY || 0);
+  const cy = (c.dropY || 0) + (c.y || 0);
+  n.p = [c.x, cy, c.z]; n.r = [c.h, 0, 0]; c.shadow.p[1] = -cy;
   if (c.glow) { const k = .5 + .5 * Math.sin(st.t * 1.7), cc = c.glow.mesh.o.col; cc[0] = k; cc[1] = .85 - .7 * k; cc[2] = 1 - .15 * k; c.glow.mesh.o.emis = 1.5 + .5 * Math.sin(st.t * 5); }
   if (c.ray) { c.rayA = c.dropY > 0 ? .28 : (c.rayA || 0) * Math.exp(-dt * 3); c.ray.vis = c.rayA > .02; c.ray.mesh.o.alpha = c.rayA; c.ray.p[1] = -(c.dropY || 0); }
   c.hit -= dt;
   c.roll += (clamp(-vR * .012 - c.steerIn * Math.abs(vF) * .0016, -.1, .1) - c.roll) * Math.min(1, dt * 8);
-  c.pitch += (clamp(-c.af * .0022, -.07, .07) - c.pitch) * Math.min(1, dt * 8);
+  const airPitch = c.y > .15 ? clamp(-c.vy * .022, -.28, .28) : 0;
+  c.pitch += (clamp(-c.af * .0022, -.07, .07) + airPitch - c.pitch) * Math.min(1, dt * 8);
   c.body.r = [0, c.pitch + (c.dropY > 0 ? c.dropY * .003 : 0), c.roll]; if (c.bn > .002) { c.bt += dt; c.bn *= Math.exp(-dt * 4.5); c.body.p = [0, c.bn * Math.abs(Math.sin(c.bt * 11)), 0]; } else c.body.p = [0, 0, 0];
   c.spin += vF / sp.wr * dt;
   for (const w of c.wheels) { w.spin.r[1] = c.spin; w.piv.r[0] = w.front ? c.steerIn * .5 : 0; }
-  const braking = c.inp.brake > .1 || (c.inp.hand && 1); c.lr.mesh.o.emis = braking ? 2.6 : .7;
-  c.lf.mesh.o.emis = 1.6;
-  c.beam.vis = c.driver || (c.ai && c.ai.kind === "police") || (c.ai && c.ai.kind === "traffic");
+  const isDay = st.timeMode === 2, isSunset = st.timeMode === 1;
+  const activeLight = c.driver || (c.ai && c.ai.kind === "police") || (c.ai && c.ai.kind === "traffic");
+  const braking = c.inp.brake > .1 || (c.inp.hand && 1);
+  c.lr.mesh.o.emis = braking ? (isDay ? 2.1 : 2.6) : (isDay ? .24 : isSunset ? .60 : .85);
+  c.lf.mesh.o.emis = isDay ? .24 : (activeLight ? (isSunset ? 1.25 : 1.85) : .35);
+  c.beam.vis = !isDay && activeLight;
+  if (c.beam.vis) c.beam.mesh.o.alpha = isSunset ? .26 : .55;
   for (const f of c.flame) { f.vis = !!c.nos; if (c.nos) { const k = .8 + Math.random() * .6; f.s = [k, k, k * (.8 + Math.random() * .8)]; } }
   if (c.bars) { const p = Math.floor(st.t * 7) % 2; c.bars[0].mesh.o.emis = p ? 2.6 : .15; c.bars[1].mesh.o.emis = p ? .15 : 2.6; }
-  if (c.drift && Math.random() < dt * 40) emit(0, c.x - Math.sin(c.h) * 1.6 + rnd(-.8, .8), .25, c.z - Math.cos(c.h) * 1.6 + rnd(-.8, .8), rnd(-.4, .4), rnd(.3, 1.2), rnd(-.4, .4), rnd(.7, 1.3), rnd(1, 2));
-  if (c.nos && Math.random() < dt * 60) emit(1, c.x - Math.sin(c.h) * 2.8, .55, c.z - Math.cos(c.h) * 2.8, rnd(-1, 1) - Math.sin(c.h) * 6, rnd(.5, 2), rnd(-1, 1) - Math.cos(c.h) * 6, rnd(.25, .5), 1.1, [.4, .7, 1]);
+  if (c.drift && Math.random() < dt * 40) emit(0, c.x - Math.sin(c.h) * 1.6 + rnd(-.8, .8), cy + .25, c.z - Math.cos(c.h) * 1.6 + rnd(-.8, .8), rnd(-.4, .4), rnd(.3, 1.2), rnd(-.4, .4), rnd(.7, 1.3), rnd(1, 2));
+  if (c.nos && Math.random() < dt * 60) emit(1, c.x - Math.sin(c.h) * 2.8, cy + .55, c.z - Math.cos(c.h) * 2.8, rnd(-1, 1) - Math.sin(c.h) * 6, rnd(.5, 2), rnd(-1, 1) - Math.cos(c.h) * 6, rnd(.25, .5), 1.1, [.4, .7, 1]);
+  if (c.hp < 40 && Math.random() < dt * (c.hp <= 0 ? 22 : 9)) emit(0, c.x + Math.sin(c.h) * 1.8 + rnd(-.3, .3), cy + .9, c.z + Math.cos(c.h) * 1.8 + rnd(-.3, .3), rnd(-.5, .5), rnd(1.5, 3.2), rnd(-.5, .5), rnd(.6, 1.1), rnd(.9, 1.8));
 }
 
-/* ---------- Odamlar ---------- */
+/* ---------- Odamlar, Bolalar va Itlar ---------- */
+const DOG_COATS = [[.82, .62, .34], [.45, .30, .18], [.88, .86, .82], [.22, .20, .20], [.72, .42, .22]];
+function makeDog(coat) {
+  const root = new N3(), c = coat || DOG_COATS[ri(0, DOG_COATS.length - 1)];
+  const earC = [c[0] * .72, c[1] * .72, c[2] * .72];
+  const bg = new GB();
+  // Tana, ko'krak, bo'yin va yoqa (collar)
+  bg.at([0, .36, 0]).box(.26, .24, .56, c); bg.reset();
+  bg.at([0, .42, .26], [.35, 0, 0]).box(.19, .18, .16, c); bg.reset();
+  bg.at([0, .44, .27]).box(.22, .055, .07, [rb(.2, 1), rb(.1, .6), rb(.1, .9)]); bg.reset(); // rangli yoqa
+  // Bosh, tumshuq, burun, ko'zlar va quloqlar
+  bg.at([0, .54, .34]).box(.21, .19, .22, c); bg.reset();
+  bg.at([0, .49, .47]).box(.12, .10, .14, [c[0] * .9, c[1] * .88, c[2] * .85]); bg.reset();
+  bg.at([0, .52, .54]).sphere(.032, 6, 6, [.05, .05, .05]); bg.reset(); // qora burun
+  for (const s of [-1, 1]) {
+    bg.at([s * .06, .57, .44]).sphere(.022, 6, 6, [.04, .04, .04]); bg.reset(); // ko'zlar
+    bg.at([s * .11, .56, .31], [0, 0, s * .25]).box(.05, .14, .09, earC); bg.reset(); // quloqlar
+  }
+  const body = root.add(new N3(G3.mesh(bg, { refl: .05 })));
+  const mkLeg = (x, z) => {
+    const l = root.add(new N3()); l.p = [x, .28, z];
+    const g = new GB(); g.at([0, -.14, 0]).box(.065, .28, .07, c); g.reset();
+    g.at([0, -.27, .02]).box(.075, .04, .09, earC); g.reset();
+    l.add(new N3(G3.mesh(g, {}))); return l;
+  };
+  const tail = root.add(new N3()); tail.p = [0, .45, -.28];
+  const tg = new GB(); tg.at([0, .09, -.07], [-.55, 0, 0]).box(.045, .22, .045, earC); tg.reset();
+  tail.add(new N3(G3.mesh(tg, {})));
+  const sg = new GB(); sg.at([0, .03, 0]).plane(.65, .75, [1, 1, 1]);
+  root.add(new N3(G3.mesh(sg, { col: [0, 0, 0], alpha: .42, blend: true, tex: GLOW })));
+  root.cullR = 2.5;
+  return { root, body, tail, fl: mkLeg(-.09, .20), fr: mkLeg(.09, .20), bl: mkLeg(-.09, -.20), br: mkLeg(.09, -.20) };
+}
+function poseDog(d, t, sp) {
+  const s = Math.sin(t * 11) * Math.min(1, sp / 1.5) * .68;
+  d.fl.r = [0, s, 0]; d.br.r = [0, s, 0];
+  d.fr.r = [0, -s, 0]; d.bl.r = [0, -s, 0];
+  d.tail.r = [Math.sin(t * 14) * .55, 0, 0];
+  d.body.p[1] = Math.abs(Math.sin(t * 11)) * .025;
+}
+function addBotPed(bi, bj, side, tVal, kind) {
+  const isKid = kind === "kid", hasDog = kind === "dog";
+  const shirt = isKid ? [rb(.35, 1), rb(.35, 1), rb(.2, 1)] : [rb(.15, .95), rb(.15, .95), rb(.2, .95)];
+  const pants = isKid ? [rb(.1, .35), rb(.2, .55), rb(.4, .9)] : [rb(.06, .35), rb(.06, .35), rb(.1, .45)];
+  const h = makeHuman({ shirt, pants, hair: [rb(.03, .28), rb(.02, .2), rb(.02, .14)] });
+  if (isKid) h.root.s = [.68, .66, .68];
+  const x0 = bi * P + HR + 1.3, z0 = bj * P + HR + 1.3, L = P - RW - 2.6;
+  const p = { h, kind, isKid, dog: null, side, x0, z0, L, t: clamp(tVal, 1, L - 1), dir: rr() < .5 ? 1 : -1, sp: isKid ? rb(1.6, 2.3) : rb(1.1, 1.75), tumble: 0, vx: 0, vz: 0 };
+  h.root.cullR = 3; roots.push(h.root);
+  if (hasDog) {
+    const dog = makeDog();
+    roots.push(dog.root);
+    p.dog = dog;
+  }
+  peds.push(p);
+  return p;
+}
 function spawnPeds() {
-  for (let i = 0; i < 16; i++) {
-    const h = makeHuman({ shirt: [rb(.2, 1), rb(.2, 1), rb(.2, 1)], pants: [rb(.05, .5), rb(.05, .4), rb(.1, .5)], hair: [rb(0, .3), rb(0, .2), rb(0, .15)] });
-    const bi = ri(0, N - 1), bj = ri(0, N - 1), side = ri(0, 3), x0 = bi * P + HR + 1.3, z0 = bj * P + HR + 1.3, L = P - RW - 2.6;
-    const p = { h, side, x0, z0, L, t: rb(0, L), dir: rr() < .5 ? 1 : -1, sp: rb(1.1, 1.8), tumble: 0, vx: 0, vz: 0 };
-    h.root.cullR = 3; roots.push(h.root); peds.push(p);
+  // Boshlang'ich ko'chada darhol ko'rinadigan botlar: itli odamlar, bolalar va kattalar (bi=4, bj=4 => x~330, z~330)
+  addBotPed(4, 4, 2, 10, "dog");
+  addBotPed(4, 4, 2, 22, "kid");
+  addBotPed(4, 4, 2, 34, "adult");
+  addBotPed(3, 4, 3, 14, "dog");
+  addBotPed(3, 4, 3, 28, "kid");
+  // Butun shahar bo'ylab 30 ta jonli bot (bolalar, kattalar, itlari bilan sayr qiluvchilar)
+  const kinds = ["adult", "kid", "dog", "adult", "kid", "dog"];
+  for (let i = 0; i < 30; i++) {
+    const bi = ri(0, N - 1), bj = ri(0, N - 1), side = ri(0, 3), L = P - RW - 2.6;
+    addBotPed(bi, bj, side, rb(2, L - 2), kinds[i % kinds.length]);
   }
 }
 function pedPos(p) { const t = p.t; return p.side === 0 ? [p.x0 + t, p.z0] : p.side === 1 ? [p.x0 + t, p.z0 + p.L] : p.side === 2 ? [p.x0, p.z0 + t] : [p.x0 + p.L, p.z0 + t]; }
@@ -1695,12 +2770,22 @@ function updPeds(dt) {
       p.tumble -= dt; p.px += p.vx * dt; p.pz += p.vz * dt; p.vx *= .95; p.vz *= .95;
       const k = 1.4 - p.tumble, fall = Math.min(1, k * 4) * Math.min(1, p.tumble * 3);
       h.root.p = [p.px, Math.sin(Math.min(1, k * 2.2) * Math.PI) * .9 * Math.min(1, p.tumble * 2), p.pz]; h.root.r = [p.ang || 0, fall * 1.5, 0]; poseHuman(h, st.t, 0, false, "surprised");
+      if (p.dog) {
+        p.dog.root.p = [p.px + Math.cos(st.t * 4) * .9, 0, p.pz + Math.sin(st.t * 4) * .9];
+        p.dog.root.r = [st.t * 4, 0, 0]; poseDog(p.dog, st.t, 2.2);
+      }
       if (p.tumble <= 0) h.root.r = [p.ang || 0, 0, 0]; continue;
     }
     p.t += p.dir * p.sp * dt; if (p.t > p.L) { p.t = p.L; p.dir = -1; } if (p.t < 0) { p.t = 0; p.dir = 1; }
     const [x, z] = pedPos(p); p.px = x; p.pz = z;
     const ang = p.side < 2 ? (p.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (p.dir > 0 ? 0 : Math.PI);
-    p.ang = ang; h.root.p = [x, 0, z]; h.root.r = [ang, 0, 0]; poseHuman(h, st.t + p.sp * 3, p.sp, false);
+    p.ang = ang; h.root.p = [x, 0, z]; h.root.r = [ang, 0, 0]; poseHuman(h, st.t + p.sp * 3, p.sp, p.isKid && p.sp > 2.0);
+    if (p.dog) {
+      const fx = Math.sin(ang), fz = Math.cos(ang), rx = Math.cos(ang), rz = -Math.sin(ang);
+      p.dog.root.p = [x + fx * .85 + rx * .55, 0, z + fz * .85 + rz * .55];
+      p.dog.root.r = [ang + Math.sin(st.t * 3 + p.sp) * .12, 0, 0];
+      poseDog(p.dog, st.t + p.sp * 2, p.sp);
+    }
     for (const c of cars) { const sv = Math.hypot(c.vx, c.vz); if (sv > 5 && Math.abs(c.x - x) < 3 && Math.abs(c.z - z) < 3) {
       const dx = x - c.x, dz = z - c.z; if (Math.hypot(dx, dz) < 1.7) { p.tumble = 1.4; p.vx = c.vx * .7 + dx; p.vz = c.vz * .7 + dz; emit(1, x, 1, z, 0, 3, 0, .4, 1, [1, 1, 1]); if (c === st.car) { crime(1); snd(200, .1, "square", .1); } } } }
   }
@@ -1711,14 +2796,15 @@ function setEmo(e, t) { st.emo = e; st.emoT = t || 0; }
 let toastT = 0;
 function toast(t, ms) { const e = $("gToast"); e.textContent = t; e.classList.add("on"); toastT = (ms || 2200) / 1000; }
 function crime(n) {
-  if (st.crimeCool > 0) return; st.crimeCool = 2.5; const was = st.wanted; st.wanted = Math.min(3, st.wanted + n); st.wantT = 28;
+  if (st.crimeCool > 0) return; st.crimeCool = 2.2; const was = st.wanted; st.wanted = Math.min(5, st.wanted + n); st.wantT = 28;
   if (st.wanted > was) { toast("🚨 Qidiruv: " + "★".repeat(st.wanted), 2000); setEmo("surprised", 1.2); snd(600, .25, "square", .1); }
 }
 function cashAdd(v) { st.cash += v; }
 function nearestCar(r) { let b = null, bd = r * r; for (const c of cars) { if (c.sp.police || c.dropY > 0) continue; const d = (c.x - st.hx) ** 2 + (c.z - st.hz) ** 2; if (d < bd && Math.hypot(c.vx, c.vz) < 6) { bd = d; b = c; } } return b; }
 function enterCar(c) {
   st.mode = "car"; st.car = c; c.driver = true; c.ai = { kind: "none" }; hero.root.vis = false; setEmo("happy"); st.camOff = 0;
-  toast(c.hyper ? "🏆 AMAKLAR — gaz bosing, NOS ⚡ bilan uching!" : "🚗 Gaz bosing! Qizil nuqtalar — pul, sariq nuqta — missiya", 2600); snd(300, .08, "triangle", .1);
+  const msg = c.hyper ? "🏆 AMAKLAR — gaz bosing, NOS ⚡ bilan uching!" : c.sp.name === "BUGATTI" ? "🔵 BUGATTI Chiron — 400+ km/h giperkar! NOS ⚡ bosing!" : c.sp.name === "FERRARI" ? "🔴 FERRARI V12 — haqiqiy sportkar! Drift va tezlikdan zavqlaning!" : "🚗 Gaz bosing! Yashil nuqtalar — pul, sariq nuqta — missiya";
+  toast(msg, 2600); snd(300, .08, "triangle", .1);
 }
 function exitCar() {
   const c = st.car; if (Math.hypot(c.vx, c.vz) > 9) { toast("Avval sekinlating!"); return; }
@@ -1764,15 +2850,90 @@ function cheatAmaklar() {
 }
 
 /* ---------- Missiya va pullar ---------- */
-function newMission() {
-  let x, z; do { x = ri(0, N) * P + (rr() < .5 ? -5 : 5); z = ri(0, N) * P + (rr() < .5 ? -5 : 5); } while (Math.hypot(x - st.hx, z - st.hz) < 160);
-  x = clamp(x, 0, N * P); z = clamp(z, 0, N * P);
-  const d = Math.hypot(x - st.hx, z - st.hz); st.mission = { x, z, t: 25 + d / 14, rew: 150 + Math.round(d / 4) };
+let missionIdx = 0;
+function randRoadPt(px, pz, minD, maxD) {
+  let x = px + minD, z = pz;
+  for (let tries = 0; tries < 40; tries++) {
+    const cx = ri(0, N) * P + (rr() < .5 ? -5 : 5), cz = ri(0, N) * P + (rr() < .5 ? -5 : 5);
+    const d = Math.hypot(cx - px, cz - pz);
+    if (d >= minD && (!maxD || d <= maxD)) { x = cx; z = cz; break; }
+  }
+  return [clamp(x, 0, N * P), clamp(z, 0, N * P)];
+}
+function newMission(forceNext) {
+  const px = st.mode === "car" ? st.car.x : st.hx, pz = st.mode === "car" ? st.car.z : st.hz;
+  const roll = forceNext ? (++missionIdx % 7) : (missionIdx++ % 7);
+  if (roll === 0) {
+    // 3 nuqtali ko'cha poygasi (Checkpoint Race)
+    const pts = [];
+    let lx = px, lz = pz, totD = 0;
+    for (let i = 0; i < 3; i++) {
+      const p = randRoadPt(lx, lz, 110, 230);
+      totD += Math.hypot(p[0] - lx, p[1] - lz);
+      pts.push(p); lx = p[0]; lz = p[1];
+    }
+    st.mission = { kind: "checkpoint", pts, idx: 0, x: pts[0][0], z: pts[0][1], t: 36 + totD / 14, rew: 320 + Math.round(totD / 2.2) };
+    beacon.p = [pts[0][0], 0, pts[0][1]]; beacon.vis = true;
+    return;
+  }
+  if (roll === 1) {
+    // Pul yig'ish missiyasi
+    const goal = 4 + Math.min(4, Math.floor(st.missionsDone / 3));
+    st.mission = { kind: "collect", x: px, z: pz, t: 48, rew: 250 + goal * 45, goal, prog: 0 };
+    beacon.vis = false;
+    return;
+  }
+  if (roll === 2) {
+    // Tramplindan sakrash (havo vaqti)
+    const goal = +(1.6 + Math.min(2.0, st.missionsDone * .2)).toFixed(1);
+    st.mission = { kind: "jump", x: px, z: pz, t: 45, rew: 300 + Math.round(goal * 80), goal, prog: 0 };
+    beacon.vis = false;
+    return;
+  }
+  if (roll === 3) {
+    // Drift sinovi
+    const goal = 160 + Math.min(240, st.missionsDone * 20);
+    st.mission = { kind: "drift", x: px, z: pz, t: 38, rew: 240 + Math.round(goal * .8), goal, prog: 0 };
+    beacon.vis = false;
+    return;
+  }
+  if (roll === 4) {
+    // Tezlik rekordi
+    const goal = 150 + Math.min(45, st.missionsDone * 5);
+    st.mission = { kind: "speed", x: px, z: pz, t: 32, rew: 260 + st.missionsDone * 25, goal, prog: 0 };
+    beacon.vis = false;
+    return;
+  }
+  if (roll === 5) {
+    // Politsiyadan qochish (2 yulduzli ta'qibdan omon qolish)
+    st.wanted = Math.max(st.wanted, 2); st.wantT = 28;
+    st.mission = { kind: "escape", x: px, z: pz, t: 32, rew: 450 + st.missionsDone * 35, goal: 22, prog: 0 };
+    beacon.vis = false;
+    toast("🚔 Politsiyadan qochish boshlandi! 22 soniya qo'lga tushmang!", 2800);
+    return;
+  }
+  // VIP yetkazish
+  const [x, z] = randRoadPt(px, pz, 230, 0);
+  const d = Math.hypot(x - px, z - pz);
+  st.mission = { kind: "vip", x, z, t: 28 + d / 15, rew: 300 + Math.round(d / 2.4) };
   beacon.p = [x, 0, z]; beacon.vis = true;
 }
+function completeMission(m, bonus) {
+  const tot = m.rew + (bonus || 0);
+  cashAdd(tot); st.missionsDone++;
+  const title = m.kind === "checkpoint" ? "🚩 Poyga g'olibligi!" : m.kind === "collect" ? "💵 Barcha pullar yig'ildi!" : m.kind === "jump" ? "🚀 Zo'r sakrash!" : m.kind === "escape" ? "🚔 Politsiyadan qochib qutuldingiz!" : m.kind === "vip" ? "💼 VIP yetkazildi!" : m.kind === "drift" ? "🌀 Drift sinovi bajarildi!" : "⚡ Tezlik rekordi!";
+  toast(title + " +$" + tot, 2900); setEmo("victory", 2.6);
+  const px = st.mode === "car" ? st.car.x : st.hx, pz = st.mode === "car" ? st.car.z : st.hz;
+  for (let i = 0; i < 40; i++) emit(2, px, 3, pz, rnd(-5, 5), rnd(4, 11), rnd(-5, 5), 1.8, 1, [rnd(.3, 1), rnd(.3, 1), rnd(.3, 1)]);
+  [523, 659, 784, 1047].forEach((f, i) => snd(f, .25, "triangle", .12, i * .1));
+  st.cash = Math.round(st.cash);
+  newMission();
+}
 function initPickups() {
-  const g = new GB(); g.box(.9, .55, .04, [1, 1, 1]); const m = G3.mesh(g, { tex: BILL, emis: .7, refl: .2 }), ring = new GB();
+  const g = new GB(); g.box(.9, .55, .04, [1, 1, 1]); const m = G3.mesh(g, { tex: BILL, emis: .7, refl: .2 });
   for (let i = 0; i < 44; i++) { const n = new N3(m); n.cullR = 2; roots.push(n); pickups.push({ n, x: 0, z: 0, on: true, t: Math.random() * 6 }); }
+  const rg = new GB(); rg.box(.75, .75, .75, [1, 1, 1]); const rm = G3.mesh(rg, { tex: REPAIR, emis: .85, refl: .35 });
+  for (let i = 0; i < 12; i++) { const n = new N3(rm); n.cullR = 2; roots.push(n); repairs.push({ n, x: 0, z: 0, on: true, t: Math.random() * 6, t2: 0 }); }
 }
 function placePickup(p) {
   const a = ri(0, N), s = rb(0, N * P), alongZ = rr() < .5, o = rb(-6, 6);
@@ -1783,34 +2944,107 @@ function updPickups(dt) {
   for (const p of pickups) {
     if (!p.on) { p.t2 -= dt; if (p.t2 <= 0) placePickup(p); continue; }
     p.t += dt; p.n.p = [p.x, 1.1 + Math.sin(p.t * 3) * .15, p.z]; p.n.r = [p.t * 2.4, 0, 0];
-    if (Math.abs(p.x - px) < 3 && Math.abs(p.z - pz) < 3 && Math.hypot(p.x - px, p.z - pz) < 2.4) {
-      p.on = false; p.n.vis = false; p.t2 = 30; cashAdd(50); snd(880, .1, "sine", .1); snd(1320, .15, "sine", .07); for (let i = 0; i < 8; i++) emit(2, p.x, 1.2, p.z, rnd(-3, 3), rnd(2, 6), rnd(-3, 3), 1, 1, [.3, 1, .5]);
+    if (Math.abs(p.x - px) < 3 && Math.abs(p.z - pz) < 3 && Math.hypot(p.x - px, p.z - pz) < 2.5) {
+      p.on = false; p.n.vis = false; p.t2 = 28; cashAdd(50); snd(880, .1, "sine", .1); snd(1320, .15, "sine", .07); for (let i = 0; i < 8; i++) emit(2, p.x, 1.2, p.z, rnd(-3, 3), rnd(2, 6), rnd(-3, 3), 1, 1, [.3, 1, .5]);
       if (st.emo === "happy") setEmo("victory", .8);
+      if (st.mission && st.mission.kind === "collect") {
+        st.mission.prog++;
+        if (st.mission.prog >= st.mission.goal) completeMission(st.mission, Math.round(Math.max(0, st.mission.t) * 5));
+      }
+    }
+  }
+  for (const r of repairs) {
+    if (!r.on) { r.t2 -= dt; if (r.t2 <= 0) placePickup(r); continue; }
+    r.t += dt; r.n.p = [r.x, 1.25 + Math.sin(r.t * 2.6) * .18, r.z]; r.n.r = [r.t * 1.9, r.t * 1.1, 0];
+    if (st.mode === "car" && Math.abs(r.x - px) < 3.2 && Math.abs(r.z - pz) < 3.2 && Math.hypot(r.x - px, r.z - pz) < 2.8) {
+      r.on = false; r.n.vis = false; r.t2 = 36;
+      st.car.hp = st.car.maxHp; st.car.nosAmt = 1;
+      toast("🔧 Mashina ta'mirlandi + NOS 100%!", 2000);
+      snd(523, .1, "triangle", .1); snd(784, .16, "triangle", .1, .08);
+      for (let i = 0; i < 12; i++) emit(2, r.x, 1.2, r.z, rnd(-4, 4), rnd(2, 6), rnd(-4, 4), 1, 1, [.3, .9, 1]);
     }
   }
 }
 function updMission(dt) {
   const m = st.mission; if (!m) return; m.t -= dt;
   const px = st.mode === "car" ? st.car.x : st.hx, pz = st.mode === "car" ? st.car.z : st.hz;
-  beacon.mesh.o.alpha = .3 + .12 * Math.sin(st.t * 4);
-  if (st.mode === "car" && Math.hypot(m.x - px, m.z - pz) < 7) {
-    const bonus = Math.round(Math.max(0, m.t) * 6); cashAdd(m.rew + bonus); toast("🏁 Missiya bajarildi! +$" + (m.rew + bonus), 2800); setEmo("victory", 2.6);
-    for (let i = 0; i < 40; i++) emit(2, m.x, 3, m.z, rnd(-5, 5), rnd(4, 11), rnd(-5, 5), 1.8, 1, [rnd(.3, 1), rnd(.3, 1), rnd(.3, 1)]);
-    [523, 659, 784, 1047].forEach((f, i) => snd(f, .25, "triangle", .12, i * .1)); st.cash = Math.round(st.cash); newMission();
-  } else if (m.t <= 0) { toast("⏱ Vaqt tugadi! Yangi missiya", 2200); setEmo("thinking", 2); newMission(); }
+  if (m.kind === "drift") {
+    if (st.mode === "car" && st.car.drift) {
+      m.prog += Math.hypot(st.car.vx, st.car.vz) * dt;
+      if (m.prog >= m.goal) { completeMission(m, Math.round(Math.max(0, m.t) * 5)); return; }
+    }
+  } else if (m.kind === "speed") {
+    if (st.mode === "car") {
+      const kmh = Math.hypot(st.car.vx, st.car.vz) * 3.6;
+      if (kmh > m.prog) m.prog = kmh;
+      if (kmh >= m.goal) { completeMission(m, Math.round(Math.max(0, m.t) * 6)); return; }
+    }
+  } else if (m.kind === "jump") {
+    if (st.mode === "car" && st.car.y > .45) {
+      m.prog += dt;
+      if (m.prog >= m.goal) { completeMission(m, Math.round(Math.max(0, m.t) * 6)); return; }
+    }
+  } else if (m.kind === "collect") {
+    // updPickups orqali hisoblanadi
+  } else if (m.kind === "escape") {
+    if (st.wanted === 0) { completeMission(m, Math.round(Math.max(0, m.t) * 10)); return; }
+    m.prog += dt;
+    if (m.prog >= m.goal) { st.wanted = 0; st.bust = 0; completeMission(m, Math.round(Math.max(0, m.t) * 8)); return; }
+  } else if (m.kind === "checkpoint") {
+    beacon.mesh.o.alpha = .32 + .14 * Math.sin(st.t * 5);
+    if (st.mode === "car" && Math.hypot(m.x - px, m.z - pz) < 8.5) {
+      m.idx++;
+      if (m.idx >= m.pts.length) {
+        completeMission(m, Math.round(Math.max(0, m.t) * 7)); return;
+      }
+      m.x = m.pts[m.idx][0]; m.z = m.pts[m.idx][1]; m.t += 12;
+      beacon.p = [m.x, 0, m.z];
+      snd(660, .12, "triangle", .1); snd(990, .18, "triangle", .1, .08);
+      toast("🚩 Nuqta " + m.idx + "/" + m.pts.length + " bosildi! +12s", 2000);
+    }
+  } else {
+    beacon.mesh.o.alpha = .3 + .12 * Math.sin(st.t * 4);
+    if (st.mode === "car" && Math.hypot(m.x - px, m.z - pz) < 7.5) {
+      completeMission(m, Math.round(Math.max(0, m.t) * 6)); return;
+    }
+  }
+  if (m.t <= 0) { toast("⏱ Vaqt tugadi! Yangi missiya", 2200); setEmo("thinking", 2); newMission(); }
 }
 
 /* ---------- Politsiya ---------- */
 function updPolice(dt) {
   st.crimeCool = Math.max(0, st.crimeCool - dt);
-  if (st.wanted > 0) { st.wantT -= dt; if (st.wantT <= 0) { st.wanted--; st.wantT = 25; if (!st.wanted) toast("✅ Qidiruv tugadi", 2000); } }
-  for (const c of cars.slice()) if (c.ai && c.ai.kind === "gone" && Math.hypot(c.x - st.hx, c.z - st.hz) > 130) removeCar(c);
+  if (st.wanted > 0) {
+    st.wantT -= dt;
+    if (st.wantT <= 0) {
+      const prev = st.wanted; st.wanted--; st.wantT = 24;
+      if (!st.wanted) {
+        const esc = 100 * Math.max(1, prev); cashAdd(esc);
+        toast("✅ Politsiyadan qutuldingiz! +$" + esc, 2400);
+        snd(660, .14, "triangle", .1); snd(990, .2, "triangle", .1, .1);
+      }
+    }
+  }
+  const px = st.mode === "car" ? st.car.x : st.hx, pz = st.mode === "car" ? st.car.z : st.hz;
+  for (const c of cars.slice()) if (c.ai && c.ai.kind === "gone" && Math.hypot(c.x - px, c.z - pz) > 130) removeCar(c);
   const pol = cars.filter(c => c.ai && c.ai.kind === "police");
-  if (pol.length < st.wanted) { const c = spawnCar("police", 0, 0, 0, "police"); c.ai.cruise = 40; const p = { x: 0, z: 0 }; placePolice(c); }
-  if (pol.length > st.wanted && st.wanted === 0) for (const c of pol) { if (Math.hypot(c.x - st.hx, c.z - st.hz) > 120) removeCar(c); else c.ai.kind = "gone"; }
-  const px = st.mode === "car" ? st.car.x : st.hx, pz = st.mode === "car" ? st.car.z : st.hz, sv = st.mode === "car" ? Math.hypot(st.car.vx, st.car.vz) : 0;
-  let near = false; for (const c of pol) { if (Math.hypot(c.x - px, c.z - pz) < 5.5) near = true; }
-  if (near && sv < 7 && st.wanted > 0) st.bust += dt; else st.bust = Math.max(0, st.bust - dt * .8);
+  const targetPol = Math.min(4, st.wanted);
+  if (pol.length < targetPol) { const c = spawnCar("police", 0, 0, 0, "police"); c.ai.cruise = 38 + st.wanted * 3; placePolice(c); }
+  if (pol.length > targetPol && st.wanted === 0) for (const c of pol) { if (Math.hypot(c.x - px, c.z - pz) > 120) removeCar(c); else c.ai.kind = "gone"; }
+  const sv = st.mode === "car" ? Math.hypot(st.car.vx, st.car.vz) : 0;
+  let near = false, closest = 999;
+  for (const c of pol) { const d = Math.hypot(c.x - px, c.z - pz); if (d < closest) closest = d; if (d < 5.8) near = true; }
+  // Politsiya sirenasi
+  if (st.wanted > 0 && closest < 85) {
+    st.sirenT -= dt;
+    if (st.sirenT <= 0) {
+      st.sirenT = .68;
+      const hi = Math.floor(st.t * 2) % 2;
+      const vol = clamp((1 - closest / 95) * .055, .01, .055);
+      snd(hi ? 780 : 560, .32, "sine", vol);
+    }
+  }
+  if (near && sv < 7 && st.wanted > 0) st.bust += dt; else st.bust = Math.max(0, st.bust - dt * .85);
   if (st.bust > 2.6) busted();
 }
 function placePolice(c) {
@@ -1861,25 +3095,109 @@ function drawSpeedo(kmh, rpm, gear, nos) {
   g.fillStyle = "#101828"; g.beginPath(); g.arc(c - 30, c + 62, 20, 0, 7); g.fill(); g.strokeStyle = "#cfd6e8"; g.lineWidth = 3; g.stroke(); g.fillStyle = "#fff"; g.font = "900 22px Arial"; g.fillText(gear, c - 30, c + 63);
   g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(40, 262, 200, 12); g.fillStyle = nos > .98 ? "#7fe8ff" : "#22b8ff"; g.fillRect(40, 262, 200 * nos, 12); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.strokeRect(40, 262, 200, 12);
 }
+function applyTimeMode(m) {
+  st.timeMode = ((m % 3) + 3) % 3;
+  const th = TIME_THEMES[st.timeMode];
+  G3.env.fogC = th.fogC.slice(); G3.env.fog = th.fog; G3.env.ld = th.ld.slice(); G3.env.lc = th.lc.slice(); G3.env.sky = th.sky.slice(); G3.env.gnd = th.gnd.slice();
+  if (skyTex) G3.upd(skyTex, mkSky(st.timeMode));
+  const isDay = st.timeMode === 2, isSunset = st.timeMode === 1;
+  if (cityLights) {
+    cityLights.pools.vis = !isDay;
+    cityLights.halos.vis = !isDay;
+    cityLights.pools.mesh.o.alpha = isSunset ? .25 : .55;
+    cityLights.halos.mesh.o.alpha = isSunset ? .22 : .50;
+    cityLights.heads.mesh.o.emis = isDay ? .22 : isSunset ? 1.0 : 1.6;
+  }
+  for (const c of cars) {
+    const active = c.driver || (c.ai && (c.ai.kind === "police" || c.ai.kind === "traffic"));
+    if (c.beam) { c.beam.vis = !isDay && active; c.beam.mesh.o.alpha = isSunset ? .26 : .55; }
+    if (c.lf) c.lf.mesh.o.emis = isDay ? .24 : (active ? (isSunset ? 1.25 : 1.85) : .35);
+    if (c.lr) c.lr.mesh.o.emis = isDay ? .24 : isSunset ? .60 : .85;
+  }
+}
+function honkHorn() {
+  if (st.mode !== "car") return;
+  snd(392, .28, "square", .07); snd(494, .28, "square", .06);
+  const c = st.car;
+  for (const o of cars) {
+    if (o !== c && o.ai && o.ai.kind === "traffic" && Math.hypot(o.x - c.x, o.z - c.z) < 22) {
+      o.vx *= .75; o.vz *= .75;
+    }
+  }
+  for (const p of peds) {
+    if (p.tumble <= 0 && Math.hypot((p.px || 0) - c.x, (p.pz || 0) - c.z) < 14) p.sp = Math.min(3.4, p.sp + 1.2);
+  }
+}
 function drawMini() {
   const g = miniCtx, S = 120, s = .45, px = st.mode === "car" ? st.car.x : st.hx, pz = st.mode === "car" ? st.car.z : st.hz, hh = st.mode === "car" ? st.car.h : st.camYaw;
   g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 2, 0, 7); g.clip(); g.fillStyle = "#0a1022"; g.fillRect(0, 0, S, S);
   g.translate(S / 2, S / 2); g.rotate(hh); g.scale(-1, 1); const mw = miniBase.width; g.drawImage(miniBase, -(px + 20) * s, -(mw - (pz + 20) * s));
-  const mark = (x, z, col, r) => { let dx = (x - px) * s, dy = -(z - pz) * s; const d = Math.hypot(dx, dy), m = S / 2 - 8; if (d > m) { dx *= m / d; dy *= m / d; } g.fillStyle = col; g.beginPath(); g.arc(dx, dy, r, 0, 7); g.fill(); g.strokeStyle = "#000"; g.lineWidth = 1; g.stroke(); };
-  if (st.mission) mark(st.mission.x, st.mission.z, "#ffd43b", 5);
-  for (const c of cars) if (c.ai && c.ai.kind === "police") mark(c.x, c.z, Math.floor(st.t * 5) % 2 ? "#ff3b3b" : "#3b7bff", 4);
+  const mark = (x, z, col, r, clampEdge) => {
+    let dx = (x - px) * s, dy = -(z - pz) * s; const d = Math.hypot(dx, dy), m = S / 2 - 8;
+    if (d > m) { if (!clampEdge) return; dx *= m / d; dy *= m / d; }
+    g.fillStyle = col; g.beginPath(); g.arc(dx, dy, r, 0, 7); g.fill();
+    if (r >= 3.2) { g.strokeStyle = "#000"; g.lineWidth = 1; g.stroke(); }
+  };
+  for (const p of pickups) if (p.on) mark(p.x, p.z, "#4dff88", 2.1, false);
+  for (const r of repairs) if (r.on) mark(r.x, r.z, "#38e8ff", 3.1, false);
+  for (const rm of ramps) mark(rm.x, rm.z, "#ff9933", 2.8, false);
+  if (st.mission && (st.mission.kind === "checkpoint" || st.mission.kind === "vip")) {
+    const pulse = 4.6 + Math.sin(st.t * 6) * 1.1;
+    const mCol = st.mission.kind === "vip" ? "#ff5af1" : "#ffd43b";
+    mark(st.mission.x, st.mission.z, mCol, pulse, true);
+  }
+  for (const c of cars) if (c.ai && c.ai.kind === "police") mark(c.x, c.z, Math.floor(st.t * 5) % 2 ? "#ff3b3b" : "#3b7bff", 4, true);
   g.restore(); g.save(); g.translate(S / 2, S / 2); g.fillStyle = "#3dff8a"; g.strokeStyle = "#000"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -8); g.lineTo(6, 6); g.lineTo(0, 3); g.lineTo(-6, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
   g.strokeStyle = "#cfd6e8"; g.lineWidth = 3; g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 2, 0, 7); g.stroke();
 }
 let hudCache = {};
 function setTxt(id, v, key) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).innerHTML = v; } }
 function updHud(kmh, rpm, gear) {
-  setTxt("gCash", "$" + Math.round(st.cash)); setTxt("gStars", [0, 1, 2].map(i => i < st.wanted ? '<b class="on' + (Math.floor(st.t * 4) % 2 ? " f" : "") + '">★</b>' : "<b>★</b>").join(""));
+  setTxt("gCash", "$" + Math.round(st.cash)); setTxt("gStars", [0, 1, 2, 3, 4].map(i => i < st.wanted ? '<b class="on' + (Math.floor(st.t * 4) % 2 ? " f" : "") + '">★</b>' : "<b>★</b>").join(""));
   const f = "h_" + (st.emoT > 0 || st.emo !== "happy" ? st.emo : "happy"); if (hudCache.face !== f) { hudCache.face = f; faceImg.src = IMG[f]; }
-  const m = st.mission; setTxt("gMis", m ? "🏁 Sariq nuqtaga yeting: <b>" + Math.max(0, Math.ceil(m.t)) + "s</b> · $" + m.rew : "");
-  const car = st.mode === "car"; document.getElementById("gta").classList.toggle("car", car);
-  if (car) { drawSpeedo(kmh, rpm, gear, st.car.nosAmt); }
-  const nc = !car && nearestCar(4); const act = $("gAct"); const lab = car ? "🚪<small>Tushish</small>" : (nc ? "🚗<small>Minish</small>" : "🚗<small>—</small>"); setTxt("gAct", lab); act.classList.toggle("dim", !car && !nc);
+  const m = st.mission, car = st.mode === "car";
+  const px = car ? st.car.x : st.hx, pz = car ? st.car.z : st.hz;
+  let misHtml = "";
+  if (m) {
+    const sec = Math.max(0, Math.ceil(m.t));
+    if (m.kind === "drift") misHtml = "🌀 Drift: <b>" + Math.round(m.prog) + "/" + m.goal + "m</b> · " + sec + "s · $" + m.rew;
+    else if (m.kind === "speed") misHtml = "⚡ Tezlik: <b>" + Math.round(kmh) + "/" + m.goal + " km/h</b> · " + sec + "s · $" + m.rew;
+    else if (m.kind === "collect") misHtml = "💵 Pul yig'ish: <b>" + m.prog + "/" + m.goal + "</b> · " + sec + "s · $" + m.rew;
+    else if (m.kind === "jump") misHtml = "🚀 Sakrash: <b>" + m.prog.toFixed(1) + "/" + m.goal + "s</b> · " + sec + "s · $" + m.rew;
+    else if (m.kind === "escape") misHtml = "🚔 Politsiyadan qochish: <b>" + Math.max(0, Math.ceil(m.goal - m.prog)) + "s</b> · $" + m.rew;
+    else if (m.kind === "checkpoint") {
+      const dist = Math.round(Math.hypot(m.x - px, m.z - pz));
+      misHtml = "🚩 Poyga " + (m.idx + 1) + "/" + m.pts.length + " (<b>" + dist + "m</b>) · <b>" + sec + "s</b> · $" + m.rew;
+    } else {
+      const dist = Math.round(Math.hypot(m.x - px, m.z - pz));
+      misHtml = "💼 VIP (<b>" + dist + "m</b>) · <b>" + sec + "s</b> · $" + m.rew;
+    }
+  }
+  setTxt("gMis", misHtml);
+  document.getElementById("gta").classList.toggle("car", car);
+  if (car) {
+    drawSpeedo(kmh, rpm, gear, st.car.nosAmt);
+    const hpPct = Math.round(clamp(st.car.hp / st.car.maxHp, 0, 1) * 100);
+    const hpBar = $("gHpBar");
+    if (hpBar && hudCache.hp !== hpPct) {
+      hudCache.hp = hpPct;
+      hpBar.style.width = hpPct + "%";
+      hpBar.style.background = hpPct > 55 ? "linear-gradient(90deg,#38e07a,#7dff9e)" : hpPct > 25 ? "linear-gradient(90deg,#ffb347,#ffd43b)" : "linear-gradient(90deg,#ff3b3b,#ff7a59)";
+    }
+  }
+  const cb = $("gCombo");
+  if (cb) {
+    const onC = st.comboT > 0 && st.comboTxt;
+    cb.classList.toggle("on", !!onC);
+    if (onC) setTxt("gCombo", st.comboTxt);
+  }
+  const bs = $("gBust");
+  if (bs) {
+    const showB = st.bust > .15;
+    bs.classList.toggle("on", showB);
+    if (showB) $("gBustF").style.width = Math.min(100, Math.round(st.bust / 2.6 * 100)) + "%";
+  }
+  const nc = !car && nearestCar(4.2); const act = $("gAct"); const lab = car ? "🚪<small>Tushish</small>" : (nc ? "🚗<small>Minish</small>" : "🚗<small>—</small>"); setTxt("gAct", lab); act.classList.toggle("dim", !car && !nc);
   drawMini();
   if (toastT > 0) { toastT -= 1 / 60; if (toastT <= 0) $("gToast").classList.remove("on"); }
 }
@@ -1902,18 +3220,32 @@ function step(dt) {
   st.t += dt; st.shake = Math.max(0, st.shake - dt * 2.4);
   if (st.emoT > 0) { st.emoT -= dt; if (st.emoT <= 0) st.emo = "happy"; }
   if (st.over > 0) { st.over -= dt; if (st.over <= 0) $("gOver").classList.remove("on"); }
+  if (st.comboT > 0) { st.comboT -= dt; if (st.comboT <= 0) { st.combo = 0; st.comboTxt = ""; } }
   readInput();
-  if (inp.act) { inp.act = 0; if (st.mode === "car") exitCar(); else { const c = nearestCar(4); if (c) enterCar(c); else toast("Mashinaga yaqinroq boring"); } }
+  if (inp.act) { inp.act = 0; if (st.mode === "car") exitCar(); else { const c = nearestCar(4.2); if (c) enterCar(c); else toast("Mashinaga yaqinroq boring"); } }
   // qahramon
   if (st.mode === "foot") {
     const fx = Math.sin(st.camYaw), fz = Math.cos(st.camYaw), rx = -Math.cos(st.camYaw), rz = Math.sin(st.camYaw);
-    let dx = fx * inp.jy + rx * inp.jx, dz = fz * inp.jy + rz * inp.jx; const m = Math.hypot(dx, dz), sp = inp.run ? 7.2 : 3.4;
-    if (m > .08) { const k = Math.min(1, m); dx /= m; dz /= m; st.hx += dx * sp * k * dt; st.hz += dz * sp * k * dt; const ta = Math.atan2(dx, dz); st.hh += wrap(ta - st.hh) * Math.min(1, dt * 12); st.hs = sp * k; } else st.hs *= .8;
-    if (inp.jump && st.hy <= 0) { st.hvy = 6; setEmo("victory", .5); } st.hvy -= 17 * dt; st.hy = Math.max(0, st.hy + st.hvy * dt); if (st.hy === 0) st.hvy = 0;
+    let dx = fx * inp.jy + rx * inp.jx, dz = fz * inp.jy + rz * inp.jx; const m = Math.hypot(dx, dz), sp = inp.run ? 8.8 : 4.2;
+    if (m > .08) { const k = Math.min(1, m); dx /= m; dz /= m; st.hx += dx * sp * k * dt; st.hz += dz * sp * k * dt; const ta = Math.atan2(dx, dz); st.hh += wrap(ta - st.hh) * Math.min(1, dt * 14); st.hs = sp * k; } else st.hs *= .78;
+    const wasAir = st.hy > .08;
+    if (inp.jump && st.hy <= 0) { st.hvy = 7.4; setEmo("victory", .5); snd(240, .09, "triangle", .07); }
+    st.hvy -= 18.5 * dt; st.hy = Math.max(0, st.hy + st.hvy * dt);
+    if (st.hy === 0) {
+      if (wasAir) {
+        for (let i = 0; i < 6; i++) emit(0, st.hx + rnd(-.3, .3), .12, st.hz + rnd(-.3, .3), rnd(-1.4, 1.4), rnd(.4, 1.2), rnd(-1.4, 1.4), rnd(.35, .6), rnd(.4, .7));
+        snd(110, .08, "sine", .08);
+      }
+      st.hvy = 0;
+    }
+    if (inp.run && st.hs > 6.2 && st.hy === 0 && Math.random() < dt * 14) {
+      emit(0, st.hx + rnd(-.25, .25), .1, st.hz + rnd(-.25, .25), rnd(-.5, .5), rnd(.3, .9), rnd(-.5, .5), rnd(.28, .48), rnd(.35, .55));
+    }
     const c = { x: st.hx, z: st.hz }; hitStatic(c, .38); st.hx = c.x; st.hz = c.z;
     for (const car of cars) for (const k of [1, -1]) { const cx = car.x + Math.sin(car.h) * car.sp.cz * k, cz = car.z + Math.cos(car.h) * car.sp.cz * k, dx2 = st.hx - cx, dz2 = st.hz - cz, d = Math.hypot(dx2, dz2), mm = car.sp.hw + .45; if (d < mm && d > 1e-3) { st.hx = cx + dx2 / d * mm; st.hz = cz + dz2 / d * mm; } }
-    hero.root.p = [st.hx, st.hy, st.hz]; hero.root.r = [st.hh, 0, 0]; hero.t += dt; poseHuman(hero, hero.t, st.hs, inp.run, st.emoT > 0 ? st.emo : null);
-    hero.sh.p[1] = .04 - st.hy; hero.root.s = [1, 1, 1];
+    hero.root.p = [st.hx, st.hy, st.hz]; hero.root.r = [st.hh, 0, 0]; hero.t += dt; poseHuman(hero, hero.t, st.hs, inp.run, st.emoT > 0 ? st.emo : null, st.hy);
+    const shS = Math.max(.45, 1 - st.hy * .22);
+    hero.sh.p[1] = .04 - st.hy; hero.sh.s = [shS, 1, shS]; hero.root.s = [1, 1, 1];
   }
   // mashinalar
   for (const c of cars) {
@@ -1925,31 +3257,74 @@ function step(dt) {
     stepCar(c, dt);
   }
   carCollisions();
+  // Drift kombo mukofoti
+  if (st.mode === "car") {
+    const c = st.car, sp = Math.hypot(c.vx, c.vz);
+    if (c.drift && sp > 11) {
+      st.driftScore += sp * dt;
+      st.driftCashT += dt;
+      if (st.driftScore > 26 && st.driftCashT > 1.35) {
+        addCombo("🔥 DRIFT", Math.round(st.driftScore * .85));
+        c.nosAmt = Math.min(1, c.nosAmt + .1);
+        st.driftScore = 0; st.driftCashT = 0;
+      }
+    } else if (st.driftScore > 0) {
+      st.driftScore = Math.max(0, st.driftScore - dt * 18);
+    }
+  }
   // kamerada ko'rinmaydiganlar uchun vizual
   for (const c of cars) updCarVisual(c, dt);
   updPeds(dt); updPickups(dt); updMission(dt); updPolice(dt); updParts(dt);
   // emotsiya
   if (st.mode === "car" && st.emoT <= 0) { const sp = Math.hypot(st.car.vx, st.car.vz); if (sp > 44 && st.emo !== "victory") setEmo("victory", .01); }
   hero.setEmo(st.emo);
-  // kamera
+  // kamera (3 xil rejim — devor/chegara bugisiz)
   const cam = G3.cam;
+  let camAnchorX = st.hx, camAnchorZ = st.hz, desX, desY, desZ;
   if (st.mode === "car") {
-    const c = st.car, sp = Math.hypot(c.vx, c.vz), vF = c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h), tgt = c.h + (vF < -2 ? Math.PI : 0);
-    st.camOff *= Math.exp(-dt * 1.2); st.camYaw += wrap(tgt - st.camYaw + 0) * Math.min(1, dt * 3.2);
-    const yaw = st.camYaw + st.camOff, dist = 7.4 + sp * .045, hgt = 2.9 + sp * .012, tx = c.x + Math.sin(c.h) * 3.5, tz = c.z + Math.cos(c.h) * 3.5;
-    const dx = c.x - Math.sin(yaw) * dist, dz = c.z - Math.cos(yaw) * dist, k = 1 - Math.exp(-dt * 9);
-    cam.p[0] += (dx - cam.p[0]) * k; cam.p[1] += (hgt - cam.p[1]) * k; cam.p[2] += (dz - cam.p[2]) * k;
-    cam.t = [tx, 1.4, tz]; cam.fov += (1.02 + Math.min(.3, sp * .005) - cam.fov) * Math.min(1, dt * 4);
+    const c = st.car, sp = Math.hypot(c.vx, c.vz), vF = c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h), tgt = c.h + (inp.brake > 0 && vF < -3.5 ? Math.PI : 0);
+    st.camOff *= Math.exp(-dt * 1.2); st.camYaw += wrap(tgt - st.camYaw) * Math.min(1, dt * 3.4);
+    const yaw = st.camYaw + st.camOff;
+    const cm = st.camMode || 0;
+    const baseDist = cm === 1 ? 5.2 : cm === 2 ? 10.6 : 7.4;
+    const baseHgt = cm === 1 ? 1.95 : cm === 2 ? 4.8 : 2.9;
+    const dist = baseDist + sp * .045, hgt = baseHgt + sp * .012 + (c.y || 0) * .75;
+    camAnchorX = c.x; camAnchorZ = c.z;
+    desX = c.x - Math.sin(yaw) * dist; desY = hgt; desZ = c.z - Math.cos(yaw) * dist;
+    const tx = c.x + Math.sin(c.h) * 2.2, tz = c.z + Math.cos(c.h) * 2.2;
+    cam.t = [tx, 1.45 + (c.y || 0) * .8, tz];
+    cam.fov += ((cm === 1 ? 1.12 : 1.02) + Math.min(.3, sp * .005) + (c.nos ? .08 : 0) - cam.fov) * Math.min(1, dt * 4);
   } else {
-    const dist = 4.6, pit = .3, k = 1 - Math.exp(-dt * 10), yaw = st.camYaw;
-    const dx = st.hx - Math.sin(yaw) * dist * Math.cos(pit), dz = st.hz - Math.cos(yaw) * dist * Math.cos(pit), dy = 1.55 + st.hy * .5 + Math.sin(pit) * dist;
-    cam.p[0] += (dx - cam.p[0]) * k; cam.p[1] += (dy - cam.p[1]) * k; cam.p[2] += (dz - cam.p[2]) * k; cam.t = [st.hx, 1.5 + st.hy * .5, st.hz]; cam.fov += (1.0 - cam.fov) * Math.min(1, dt * 4);
+    const dist = st.camMode === 2 ? 6.4 : 4.6, pit = .3, yaw = st.camYaw;
+    camAnchorX = st.hx; camAnchorZ = st.hz;
+    desX = st.hx - Math.sin(yaw) * dist * Math.cos(pit); desY = 1.55 + st.hy * .5 + Math.sin(pit) * dist; desZ = st.hz - Math.cos(yaw) * dist * Math.cos(pit);
+    cam.t = [st.hx, 1.5 + st.hy * .5, st.hz];
+    cam.fov += (1.0 - cam.fov) * Math.min(1, dt * 4);
   }
-  { const ox = cam.t[0], oz = cam.t[2]; let fx = cam.p[0], fz = cam.p[2];
-    for (let k = 0; k <= 8; k++) { const q = k / 8, x = ox + (cam.p[0] - ox) * q, z = oz + (cam.p[2] - oz) * q; if (blocked(x, z) && cam.p[1] < 40) { const b = Math.max(0, (k - 1) / 8); fx = ox + (cam.p[0] - ox) * b; fz = oz + (cam.p[2] - oz) * b; break; } }
-    cam.p[0] = fx; cam.p[2] = fz; }
+  // Nurni mashina/qahramon markazidan kamera tomon tekshiramiz (devor ichiga tushmaydi va aylanib ketmaydi)
+  {
+    let hitQ = 1;
+    for (let k = 1; k <= 10; k++) {
+      const q = k / 10, x = camAnchorX + (desX - camAnchorX) * q, z = camAnchorZ + (desZ - camAnchorZ) * q;
+      if (blocked(x, z) && desY < 40) { hitQ = Math.max(.32, (k - 1) / 10); break; }
+    }
+    const targetX = camAnchorX + (desX - camAnchorX) * hitQ;
+    const targetZ = camAnchorZ + (desZ - camAnchorZ) * hitQ;
+    const targetY = desY + (1 - hitQ) * 2.4;
+    const sm = 1 - Math.exp(-dt * (st.mode === "car" ? 9 : 10));
+    cam.p[0] += (targetX - cam.p[0]) * sm;
+    cam.p[1] += (targetY - cam.p[1]) * sm;
+    cam.p[2] += (targetZ - cam.p[2]) * sm;
+  }
+  // Kamera hech qachon nishon nuqtasi bilan ustma-ust tushmasin
+  if (Math.hypot(cam.p[0] - cam.t[0], cam.p[2] - cam.t[2]) < 1.2) {
+    const yaw = st.camYaw + (st.mode === "car" ? st.camOff : 0);
+    cam.p[0] = camAnchorX - Math.sin(yaw) * 2.4;
+    cam.p[2] = camAnchorZ - Math.cos(yaw) * 2.4;
+    cam.p[1] = Math.max(cam.p[1], 3.2);
+  }
   if (st.shake > 0) { cam.p[0] += rnd(-1, 1) * st.shake * .35; cam.p[1] += rnd(-1, 1) * st.shake * .25; cam.p[2] += rnd(-1, 1) * st.shake * .35; }
-  cam.p[1] = Math.max(.8, cam.p[1]);
+  cam.p[1] = Math.max(1.0, cam.p[1]);
   // ovoz va HUD
   let kmh = 0, rpm = .1, gear = "N";
   if (st.mode === "car") {
@@ -1975,8 +3350,9 @@ function resetGame() {
   cars = []; roots = roots.filter(n => !n.isCar);
 }
 function initWorld() {
-  GLOW = G3.tex(mkGlow()); STRIPE = G3.tex(mkStripe(), { rep: true, mip: true }); SIGNS = G3.tex(mkSigns(), { mip: true }); GROUND = G3.tex(mkGround(), { rep: true, mip: true }); BILL = G3.tex(mkBill());
-  const sg = new GB().sphere(600, 24, 16, [1, 1, 1]); sky = new N3(G3.mesh(sg, { tex: G3.tex(mkSky()), unlit: true, emis: 1 })); sky.w = M4.id();
+  GLOW = G3.tex(mkGlow()); STRIPE = G3.tex(mkStripe(), { rep: true, mip: true }); SIGNS = G3.tex(mkSigns(), { mip: true }); GROUND = G3.tex(mkGround(), { rep: true, mip: true }); BILL = G3.tex(mkBill()); REPAIR = G3.tex(mkRepair());
+  const sg = new GB().sphere(600, 24, 16, [1, 1, 1]); skyTex = G3.tex(mkSky(st.timeMode)); sky = new N3(G3.mesh(sg, { tex: skyTex, unlit: true, emis: 1 })); sky.w = M4.id();
+  applyTimeMode(st.timeMode);
   buildCity(); initParts(); initPickups();
   hero = makeHuman({ hero: true }); roots.push(hero.root);
   const g = new GB(); const k = 70, tubeC = [1, .85, .2]; for (let i = 0; i < 24; i++) { const a0 = i / 24 * 6.2832, a1 = (i + 1) / 24 * 6.2832, r = 3.2; g.quad([Math.cos(a0) * r, 0, Math.sin(a0) * r], [Math.cos(a1) * r, 0, Math.sin(a1) * r], [Math.cos(a1) * r, k, Math.sin(a1) * r], [Math.cos(a0) * r, k, Math.sin(a0) * r], [0, 1, 0], [tubeC, tubeC, [0, 0, 0], [0, 0, 0]]); }
@@ -1986,13 +3362,15 @@ let BILL;
 function spawnWorld() {
   for (const c of cars.slice()) removeCar(c); cars = [];
   for (const p of pickups) placePickup(p);
-  st.cash = 0; st.wanted = 0; st.wantT = 0; st.mode = "foot"; st.car = null; st.hx = 329.5; st.hz = 333; st.hh = 0; st.hy = 0; st.hvy = 0; st.camYaw = 0; st.emo = "happy"; st.emoT = 0; st.crimeCool = 0; st.bust = 0; st.t = 0;
+  for (const r of repairs) placePickup(r);
+  st.cash = 0; st.wanted = 0; st.wantT = 0; st.mode = "foot"; st.car = null; st.hx = 329.5; st.hz = 333; st.hh = 0; st.hy = 0; st.hvy = 0; st.camYaw = 0; st.emo = "happy"; st.emoT = 0; st.crimeCool = 0; st.bust = 0; st.t = 0; st.combo = 0; st.comboT = 0; st.comboTxt = ""; st.driftScore = 0; st.driftCashT = 0; st.missionsDone = 0; st.sirenT = 0; missionIdx = 0;
   hero.root.vis = true;
-  const a = spawnCar("sport", 324.5, 341, 0, "parked"), b = spawnCar("muscle", 324.5, 352, 0, "parked"), c = spawnCar("hatch", 315.4, 347, Math.PI, "parked");
-  for (const q of [a, b, c]) { q.ai.kind = "parked"; q.lastVF = 0; }
-  const types = ["sedan", "sedan", "hatch", "sedan", "muscle"];
+  const bg = spawnCar("bugatti", 324.5, 338.5, 0, "parked"), fr = spawnCar("ferrari", 324.5, 346.5, 0, "parked");
+  const a = spawnCar("sport", 315.4, 338.5, Math.PI, "parked"), b = spawnCar("muscle", 324.5, 355.5, 0, "parked"), c = spawnCar("hatch", 315.4, 347.5, Math.PI, "parked");
+  for (const q of [bg, fr, a, b, c]) { q.ai.kind = "parked"; q.lastVF = 0; }
+  const types = ["sedan", "sedan", "hatch", "sedan", "muscle", "ferrari", "bugatti"];
   for (let i = 0; i < 16; i++) { const t = types[i % types.length], q = spawnCar(t, 0, 0, 0, "traffic", t === "sedan" || (t === "hatch" && rr() < .5) ? ROADCOL[ri(0, 7)] : null); q.lastVF = 0; q.ai.cruise = rnd(10, 17); laneSpawn(q, 60); }
-  for (let i = 0; i < 14; i++) { const t = ["sedan", "hatch", "sedan", "muscle"][i % 4], a2 = ri(0, N), s = rb(30, N * P - 30), alongZ = rr() < .5, o = rr() < .5 ? 7.2 : -7.2, x = alongZ ? a2 * P + o : s, z = alongZ ? s : a2 * P + o; const nz = Math.abs((alongZ ? z : x) / P - Math.round((alongZ ? z : x) / P)) * P; if (nz < HR + 8) continue; const q = spawnCar(t, x, z, alongZ ? (o > 0 ? 0 : Math.PI) : (o > 0 ? -Math.PI / 2 : Math.PI / 2), "parked", ROADCOL[ri(0, 7)]); q.lastVF = 0; }
+  for (let i = 0; i < 16; i++) { const t = ["sedan", "hatch", "sedan", "muscle", "ferrari", "bugatti"][i % 6], a2 = ri(0, N), s = rb(30, N * P - 30), alongZ = rr() < .5, o = rr() < .5 ? 7.2 : -7.2, x = alongZ ? a2 * P + o : s, z = alongZ ? s : a2 * P + o; const nz = Math.abs((alongZ ? z : x) / P - Math.round((alongZ ? z : x) / P)) * P; if (nz < HR + 8) continue; const q = spawnCar(t, x, z, alongZ ? (o > 0 ? 0 : Math.PI) : (o > 0 ? -Math.PI / 2 : Math.PI / 2), "parked", (t === "bugatti" || t === "ferrari") ? null : ROADCOL[ri(0, 7)]); q.lastVF = 0; }
   spawnPeds0();
   newMission(); for (const c of cars) c.lastVF = 0;
   G3.cam.p = [st.hx, 3.4, st.hz - 4.4]; G3.cam.t = [st.hx, 1.5, st.hz];
@@ -2044,7 +3422,18 @@ const CSS = `
 #gStart>*{position:relative}#gStart p{font-size:13px;line-height:1.5;text-align:center;opacity:.92;margin-bottom:14px;max-width:330px}
 #gGo{width:100%;max-width:340px;padding:16px;border-radius:20px;font-weight:900;font-size:19px;background:linear-gradient(135deg,#7dff9e,#12b84f);color:#052a12;box-shadow:0 0 28px rgba(61,255,138,.55)}
 #gBack{margin-top:10px;font-size:14px;opacity:.8;padding:8px}
-#gKey{pointer-events:auto;width:40px;height:40px;border-radius:50%;background:rgba(10,12,24,.75);border:2px solid #ffd43b;font-size:18px;box-shadow:0 0 12px rgba(255,212,59,.45)}
+#gKey,#gTime,#gCam,#gCar,#gNext{pointer-events:auto;width:38px;height:38px;border-radius:50%;background:rgba(10,12,24,.75);border:2px solid #7fa8ff;font-size:16px;box-shadow:0 0 10px rgba(127,168,255,.35)}
+#gKey{border-color:#ffd43b;box-shadow:0 0 12px rgba(255,212,59,.45)}
+#gNext{border-color:#3dff8a;box-shadow:0 0 12px rgba(61,255,138,.45)}
+#gCar{border-color:#ff4b6e;box-shadow:0 0 12px rgba(255,75,110,.5)}
+#gHp{position:absolute;right:14px;top:calc(140px + env(safe-area-inset-top));width:116px;height:10px;border-radius:99px;background:rgba(8,10,22,.78);border:1.5px solid rgba(255,255,255,.35);overflow:hidden;display:none;pointer-events:none}
+#gta.car #gHp{display:block}#gHpBar{height:100%;width:100%;background:linear-gradient(90deg,#38e07a,#7dff9e);transition:width .18s}
+#gCombo{position:absolute;left:50%;top:calc(68px + env(safe-area-inset-top));transform:translate(-50%,-8px) scale(.92);background:linear-gradient(135deg,rgba(255,140,26,.92),rgba(255,45,120,.92));border:1.5px solid #ffe066;border-radius:99px;padding:6px 15px;font-weight:900;font-size:14px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);box-shadow:0 0 18px rgba(255,120,40,.55);opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+#gCombo.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#gBust{position:absolute;left:50%;top:31%;transform:translateX(-50%);width:min(72vw,240px);background:rgba(12,8,24,.86);border:2px solid #ff4b4b;border-radius:14px;padding:7px 10px;text-align:center;font-weight:900;font-size:13px;color:#ff8080;box-shadow:0 0 22px rgba(255,50,50,.5);opacity:0;pointer-events:none;transition:.15s;z-index:5}
+#gBust.on{opacity:1}#gBustB{height:8px;margin-top:5px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}#gBustF{height:100%;width:0;background:linear-gradient(90deg,#ff3b3b,#3b7bff)}
+#gHorn{right:148px;bottom:106px;width:54px;height:54px;background:linear-gradient(145deg,#8b9bff,#3b52d6);font-size:20px}
+#gta:not(.car) #gHorn{display:none}
 #gCode{position:absolute;inset:0;z-index:9;display:none;align-items:flex-start;justify-content:center;padding-top:9vh;background:rgba(2,3,16,.66)}#gCode.on{display:flex}
 #gCode .bx{width:min(86vw,360px);background:linear-gradient(160deg,#1c1a46,#0b0c24);border:2px solid #ffd43b;border-radius:22px;padding:18px 16px 14px;text-align:center;box-shadow:0 0 36px rgba(255,212,59,.35)}
 #gCode b{display:block;font-size:20px;font-weight:900;letter-spacing:.5px;color:#ffd43b;margin-bottom:10px}
@@ -2057,12 +3446,12 @@ const CSS = `
 function buildUI() {
   const st_ = document.createElement("style"); st_.textContent = CSS; document.head.appendChild(st_);
   document.body.insertAdjacentHTML("beforeend", `<div id="gta"><canvas id="gc"></canvas>
-<div id="gHud"><button id="gX">✕</button><div id="gFaceW"><img id="gFace" alt=""></div><div class="gcol"><div id="gCash">$0</div><div id="gStars"></div></div><button id="gKey">🔑</button></div>
-<canvas id="gMap" width="120" height="120"></canvas><canvas id="gSpeed" width="280" height="280"></canvas><div id="gMis"></div><div id="gToast"></div>
+<div id="gHud"><button id="gX">✕</button><div id="gFaceW"><img id="gFace" alt=""></div><div class="gcol"><div id="gCash">$0</div><div id="gStars"></div></div><button id="gCar" title="Bugatti / Ferrari">🏎️</button><button id="gNext" title="Keyingi missiya">🎯</button><button id="gTime" title="Kun/Tun">🌙</button><button id="gCam" title="Kamera">🎥</button><button id="gKey" title="Parol">🔑</button></div>
+<canvas id="gMap" width="120" height="120"></canvas><canvas id="gSpeed" width="280" height="280"></canvas><div id="gHp"><div id="gHpBar"></div></div><div id="gMis"></div><div id="gCombo"></div><div id="gToast"></div><div id="gBust">🚔 POLİTSİYA USHLAYAPTI! GAZ BOSING!<div id="gBustB"><div id="gBustF"></div></div></div>
 <div id="gL"><div id="gJoy"><i></i></div><button class="st" data-g="left">◀</button><button class="st" data-g="right">▶</button></div>
-<div id="gR"><button id="gAct">🚗</button><button id="gNos" data-g="nos">NOS<small>⚡</small></button><button id="gHand" data-g="hand">DRIFT<small>🌀</small></button><button id="gGas" data-g="gas">GAZ</button><button id="gBrk" data-g="brake">TORMOZ</button><button id="gJump" data-g="jump">⤒<small>Sakrash</small></button><button id="gRun" data-g="run">🏃<small>Yugur</small></button></div>
+<div id="gR"><button id="gAct">🚗</button><button id="gNos" data-g="nos">NOS<small>⚡</small></button><button id="gHand" data-g="hand">DRIFT<small>🌀</small></button><button id="gHorn">📯</button><button id="gGas" data-g="gas">GAZ</button><button id="gBrk" data-g="brake">TORMOZ</button><button id="gJump" data-g="jump">⤒<small>Sakrash</small></button><button id="gRun" data-g="run">🏃<small>Yugur</small></button></div>
 <div id="gOver"><div id="gOverT"></div></div>
-<div id="gCode"><div class="bx"><b>🔑 PAROL KIRITING</b><input id="gCodeIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="24" placeholder="parol..."><div class="row"><button id="gCodeOk">OK</button><button id="gCodeNo">Bekor</button></div><span id="gCodeMsg"></span></div></div>\n<div id="gStart"><p>Qahramoningiz bilan shaharda yuring, <b>🚗 tugmasi</b> bilan mashinaga minib haydang. Pul yig'ing, missiyalarni bajaring, politsiyadan qoching! <b>🔑</b> tugmasi — maxfiy parol.</p><button id="gGo">▶ O'YINNI BOSHLASH</button><button id="gBack">← Menyuga qaytish</button></div></div>`);
+<div id="gCode"><div class="bx"><b>🔑 PAROL KIRITING</b><input id="gCodeIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="24" placeholder="parol..."><div class="row"><button id="gCodeOk">OK</button><button id="gCodeNo">Bekor</button></div><span id="gCodeMsg"></span></div></div>\n<div id="gStart"><p>Qahramoningiz bilan shaharda yuring, <b>🚗 tugmasi</b> bilan mashinaga minib haydang. Tramplinlardan sakrang, drift qiling, missiyalarni bajaring va politsiyadan qoching! <b>🌙/🎥/🔑</b> — vaqt, kamera va maxfiy parollar.</p><button id="gGo">▶ O'YINNI BOSHLASH</button><button id="gBack">← Menyuga qaytish</button></div></div>`);
   cv = $("gc"); miniCtx = $("gMap").getContext("2d"); spdCtx = $("gSpeed").getContext("2d"); faceImg = $("gFace");
   $("gStart").style.backgroundImage = "url(" + IMG.gta_poster + ")";
   document.querySelectorAll("#gR [data-g], #gL .st").forEach(b => {
@@ -2071,6 +3460,20 @@ function buildUI() {
     b.onpointerup = b.onpointercancel = b.onlostpointercapture = up; b.oncontextmenu = e => e.preventDefault();
   });
   $("gAct").onpointerdown = e => { e.preventDefault(); inp.act = 1; if (typeof titra === "function") titra("medium"); };
+  $("gHorn").onpointerdown = e => { e.preventDefault(); honkHorn(); if (typeof titra === "function") titra("light"); };
+  const cycleTime = () => {
+    applyTimeMode(st.timeMode + 1);
+    const icons = ["🌙", "🌅", "☀️"];
+    $("gTime").textContent = icons[st.timeMode];
+    toast(TIME_THEMES[st.timeMode].name + " rejimi", 1500);
+  };
+  const cycleCam = () => {
+    st.camMode = (st.camMode + 1) % 3;
+    const names = ["🎥 Klassik kamera", "🎥 Yaqin kino kamera", "🎥 Keng kamera"];
+    toast(names[st.camMode], 1400);
+  };
+  $("gTime").onclick = cycleTime;
+  $("gCam").onclick = cycleCam;
   const jb = $("gJoy"), kn = jb.querySelector("i");
   const jm = e => { const r = jb.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = -dy; kn.style.transform = "translate(" + dx * 40 + "px," + dy * 40 + "px)"; };
   jb.onpointerdown = e => { e.preventDefault(); jb.setPointerCapture(e.pointerId); joy.id = e.pointerId; jm(e); };
@@ -2083,11 +3486,48 @@ function buildUI() {
   let wasPaused = false;
   const openCode = () => { if ($("gStart").style.display !== "none") return; wasPaused = paused; paused = true; engStop(); for (const k in btn) btn[k] = 0; for (const k in keys) keys[k] = 0; joy.x = joy.y = 0; $("gCodeMsg").textContent = ""; $("gCodeIn").value = ""; $("gCode").classList.add("on"); setTimeout(() => { try { $("gCodeIn").focus(); } catch (e) {} }, 60); };
   const closeCode = () => { $("gCode").classList.remove("on"); $("gCodeIn").blur(); paused = wasPaused; last = performance.now(); if (!paused) engStart(); };
-  const sendCode = () => { const v = $("gCodeIn").value.trim().toLowerCase(); if (v === "amaklar") { closeCode(); cheatAmaklar(); } else { $("gCodeMsg").textContent = v ? "❌ Noto'g'ri parol" : "Parolni yozing"; } };
+  let superIdx = 0;
+  const summonNear = (type, label, enterNow) => {
+    const drv = st.mode === "car" ? st.car : null;
+    if (drv && enterNow) {
+      const x = drv.x, z = drv.z, h = drv.h, vx = drv.vx * .5, vz = drv.vz * .5;
+      drv.driver = false; removeCar(drv);
+      const c = spawnCar(type, x, z, h, "none"); c.vx = vx; c.vz = vz; c.lastVF = 0;
+      enterCar(c);
+      return;
+    }
+    const px = drv ? drv.x : st.hx, pz = drv ? drv.z : st.hz, yaw = drv ? drv.h : st.camYaw;
+    const x = clamp(px + Math.sin(yaw) * 4.8, WMIN + 4, WMAX - 4), z = clamp(pz + Math.cos(yaw) * 4.8, WMIN + 4, WMAX - 4);
+    const c = spawnCar(type, x, z, yaw + Math.PI / 2, "parked"); c.lastVF = 0;
+    toast(label + " oldingizga keltirildi! 🚗 bosing", 2600); snd(660, .15, "triangle", .1); snd(990, .2, "triangle", .09, .1);
+  };
+  $("gCar").onclick = () => {
+    if ($("gStart").style.display !== "none" || paused) return;
+    const pick = (superIdx++ % 2 === 0) ? ["bugatti", "🔵 BUGATTI Chiron"] : ["ferrari", "🔴 FERRARI V12"];
+    summonNear(pick[0], pick[1], true);
+  };
+  $("gNext").onclick = () => {
+    if ($("gStart").style.display !== "none" || paused) return;
+    newMission(true);
+    const k = st.mission && st.mission.kind;
+    const lbl = k === "checkpoint" ? "🚩 3 nuqtali ko'cha poygasi!" : k === "collect" ? "💵 Pul yig'ish missiyasi!" : k === "jump" ? "🚀 Tramplindan sakrash sinovi!" : k === "drift" ? "🌀 Drift sinovi!" : k === "speed" ? "⚡ Tezlik rekordi!" : k === "escape" ? "🚔 Politsiyadan qochish!" : "💼 VIP yetkazish!";
+    if (k !== "escape") toast("🎯 Yangi missiya: " + lbl, 2400);
+    snd(660, .1, "triangle", .09); snd(880, .14, "triangle", .08, .07);
+  };
+  const sendCode = () => {
+    const v = $("gCodeIn").value.trim().toLowerCase();
+    if (v === "amaklar") { closeCode(); cheatAmaklar(); }
+    else if (v === "bugatti") { closeCode(); summonNear("bugatti", "🔵 BUGATTI Chiron", true); }
+    else if (v === "ferrari") { closeCode(); summonNear("ferrari", "🔴 FERRARI V12", true); }
+    else if (v === "pul") { closeCode(); cashAdd(2500); toast("💰 Maxfiy bonus: +$2500!", 2400); snd(880, .14, "triangle", .1); snd(1320, .2, "triangle", .09, .1); }
+    else if (v === "toza") { closeCode(); st.wanted = 0; st.bust = 0; toast("✅ Qidiruv tozalandi!", 2200); snd(700, .18, "sine", .09); }
+    else if (v === "turbo") { closeCode(); if (st.car) { st.car.hp = st.car.maxHp; st.car.nosAmt = 1; toast("⚡ Mashina 100% ta'mirlandi + NOS to'ldi!", 2400); } else toast("Avval mashinaga mining!", 2000); }
+    else { $("gCodeMsg").textContent = v ? "❌ Noto'g'ri parol" : "Parolni yozing"; }
+  };
   $("gKey").onclick = openCode; $("gCodeNo").onclick = closeCode; $("gCodeOk").onclick = sendCode;
   $("gCodeIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); sendCode(); } else if (e.key === "Escape") closeCode(); };
   $("gCode").onpointerdown = e => { if (e.target === $("gCode")) closeCode(); };
-  document.addEventListener("keydown", e => { if (!on) return; if (e.target && e.target.tagName === "INPUT") return; if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey) { cheatBuf = (cheatBuf + e.key.toLowerCase()).slice(-12); if (cheatBuf.endsWith("amaklar")) { cheatBuf = ""; cheatAmaklar(); } } keys[e.code] = 1; if (e.code === "KeyE" || e.code === "KeyF" || e.code === "Enter") inp.act = 1; if (e.code === "KeyH" && st.mode === "car") { snd(392, .35, "square", .07); snd(494, .35, "square", .06); } if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault(); });
+  document.addEventListener("keydown", e => { if (!on) return; if (e.target && e.target.tagName === "INPUT") return; if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey) { cheatBuf = (cheatBuf + e.key.toLowerCase()).slice(-12); if (cheatBuf.endsWith("amaklar")) { cheatBuf = ""; cheatAmaklar(); } else if (cheatBuf.endsWith("bugatti")) { cheatBuf = ""; summonNear("bugatti", "🔵 BUGATTI Chiron", true); } else if (cheatBuf.endsWith("ferrari")) { cheatBuf = ""; summonNear("ferrari", "🔴 FERRARI V12", true); } } keys[e.code] = 1; if (e.code === "KeyE" || e.code === "KeyF" || e.code === "Enter") inp.act = 1; if (e.code === "KeyH" && st.mode === "car") honkHorn(); if (e.code === "KeyC") cycleCam(); if (e.code === "KeyT") cycleTime(); if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault(); });
   document.addEventListener("keyup", e => { keys[e.code] = 0; });
   window.addEventListener("resize", () => { if (on) resize(); });
   document.addEventListener("visibilitychange", () => { if (!on) return; if (document.hidden) { cancelAnimationFrame(raf); engStop(); } else { last = performance.now(); raf = requestAnimationFrame(frame); if (!paused) engStart(); } });
